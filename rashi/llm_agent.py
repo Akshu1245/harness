@@ -5,17 +5,21 @@ from openai import OpenAI
 
 from .loop import emit
 
-# Providers allowed for automatic use. Paid gateway (Coarena) is deliberately absent.
+# Providers allowed for automatic use. Paid gateway (Coarena) is deliberately absent, and so are
+# Respan, Experiential Labs and APInex: verified live on 2026-11-30, all three ended free
+# inference (credits / purchase / $5 top-up now required) even though their keys still work.
 FREE_BASE_URLS = {
-    "apinex": "https://api.apinex.bond/v1",
-    "respan": "https://gateway.respan.ai/v1",
-    "explabs": "https://api.experientiallabs.ai/v1",
-    "openrouter": "https://openrouter.ai/api/v1",
     "kenari": "https://kenari.id/v1",
+    "amd": "https://api.tokenlab.amd.com/v1",   # AMD Token Lab: free 10-point lab, ends 2026-12-13
+    "freeai": "https://api.free.ai/v1",          # open API; set FREEAI_API_KEY=none to enable
+    "openrouter": "https://openrouter.ai/api/v1",
 }
 # Providers that also sell paid models: only these model ids are allowed (free ones).
+# amd and freeai serve only free models by design (amd until 2026-12-13), so any id passes.
 FREE_ONLY_MODELS = {"kenari": lambda m: m.endswith(":free") or m == "kenari-free",
-                    "openrouter": lambda m: m.endswith(":free")}
+                    "openrouter": lambda m: m.endswith(":free"),
+                    "amd": lambda m: True,
+                    "freeai": lambda m: True}
 class SpendGate:
     """Daily call cap at the provider call path, persisted in one JSON file. Every allowed model is
     free by construction (FREE_BASE_URLS + FREE_ONLY_MODELS), so this guards free-tier rate limits

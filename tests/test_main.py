@@ -20,14 +20,17 @@ def test_fleet_command_prints_report(tmp_path, monkeypatch, capsys):
 
 def test_find_llm_prefers_configured_free_provider():
     assert find_llm({}) is None
-    assert find_llm({"KENARI_API_KEY": "k"}) == ("kenari", "glm-4-7-flash:free", "k")
-    # respan has no verified free default model: not picked even with a key
+    assert find_llm({"KENARI_API_KEY": "k"}) == ("kenari", "hy4-flash:free", "k")
+    # respan/explabs/apinex ended free inference on 2026-11-30: removed, not picked even with a key
     assert find_llm({"RESPAN_API_KEY": "k"}) is None
+    assert find_llm({"AMD_TOKEN_LAB_API_KEY": "k"}) == ("amd", "DeepSeek-V4.1-Flash", "k")
+    # free.ai is an open API: any placeholder value enables it
+    assert find_llm({"FREEAI_API_KEY": "none"}) == ("freeai", "qwen7b", "none")
 
 
 def test_build_without_key_exits_clean(capsys):
     import os
-    for v in ("KENARI_API_KEY", "EXPLABS_API_KEY", "APINEX_API_KEY", "RESPAN_API_KEY", "OPENROUTER_API_KEY"):
+    for v in ("KENARI_API_KEY", "AMD_TOKEN_LAB_API_KEY", "FREEAI_API_KEY", "OPENROUTER_API_KEY"):
         os.environ.pop(v, None)
     assert main(["build", "make x", "/tmp/x"]) == 2
     assert "No free provider key" in capsys.readouterr().err
@@ -35,7 +38,7 @@ def test_build_without_key_exits_clean(capsys):
 
 def test_bench_command_wires_live_runner(tmp_path, monkeypatch, capsys):
     from rashi import __main__ as m
-    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "glm-4-7-flash:free", "k"))
+    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "hy4-flash:free", "k"))
     made = {}
     monkeypatch.setattr(m, "make_agent", lambda p, mod, k: made.setdefault("agent", (p, mod, k)) or object())
     seen = {}
@@ -48,7 +51,7 @@ def test_bench_command_wires_live_runner(tmp_path, monkeypatch, capsys):
     out = tmp_path / "r.jsonl"
     rc = m.main(["bench", "--out", str(out), "--dir", str(tmp_path / "wd")])
     assert rc == 0
-    assert made["agent"] == ("kenari", "glm-4-7-flash:free", "k")
+    assert made["agent"] == ("kenari", "hy4-flash:free", "k")
     assert len(seen["specs"]) == 6  # one run_loop per step; bench-chain has two
     assert all(s["checks"][0]["id"].endswith("-c1") for s in seen["specs"])
     guard = next(s for s in seen["specs"] if s["checks"][0]["id"].startswith("bench-guard"))
@@ -64,7 +67,7 @@ def test_bench_seeded_guarded_task_runs_and_protects(tmp_path, monkeypatch):
     add new files beside them, and touching a protected file fails the run."""
     import json as j
     from rashi import __main__ as m
-    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "glm-4-7-flash:free", "k"))
+    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "hy4-flash:free", "k"))
     tasks = tmp_path / "tasks.json"
     tasks.write_text(j.dumps([{
         "id": "guard",
@@ -115,7 +118,7 @@ def test_bench_chained_task_steps_share_one_workdir_and_fail_fast(tmp_path, monk
     step 2 sees what step 1 built; a failed step ends the chain."""
     import json as j
     from rashi import __main__ as m
-    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "glm-4-7-flash:free", "k"))
+    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "hy4-flash:free", "k"))
     tasks = tmp_path / "tasks.json"
     tasks.write_text(j.dumps([{
         "id": "chain",
@@ -162,7 +165,7 @@ def test_bench_security_scan_refuses_done_for_dangerous_output(tmp_path, monkeyp
     A security_scan task whose agent writes eval() fails even when its checks pass."""
     import json as j
     from rashi import __main__ as m
-    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "glm-4-7-flash:free", "k"))
+    monkeypatch.setattr(m, "find_llm", lambda: ("kenari", "hy4-flash:free", "k"))
     tasks = tmp_path / "tasks.json"
     tasks.write_text(j.dumps([{
         "id": "unsafe",
@@ -189,9 +192,10 @@ def test_bench_security_scan_refuses_done_for_dangerous_output(tmp_path, monkeyp
 def test_council_members_need_key_and_model(monkeypatch):
     from rashi import __main__ as m
     maker = lambda provider, model, key: (provider, model)
-    env = {"KENARI_API_KEY": "k1", "APINEX_API_KEY": "k2", "RESPAN_API_KEY": ""}
+    env = {"KENARI_API_KEY": "k1", "AMD_TOKEN_LAB_API_KEY": "k2", "FREEAI_API_KEY": "none",
+           "OPENROUTER_API_KEY": ""}
     members = m.council_members(env=env, maker=maker)
-    assert set(members) == {"kenari/glm-4-7-flash:free", "apinex/free/qwen-3.8-max"}
+    assert set(members) == {"kenari/hy4-flash:free", "amd/DeepSeek-V4.1-Flash", "freeai/qwen7b"}
 
 
 def test_council_members_env_override_and_openrouter_opt_in(monkeypatch):
@@ -222,4 +226,4 @@ def test_planning_client_refuses_length_truncation(monkeypatch):
                                         message=types.SimpleNamespace(content='partial'))])
     monkeypatch.setattr(openai,'OpenAI',lambda **kw:types.SimpleNamespace(chat=types.SimpleNamespace(completions=types.SimpleNamespace(create=create))))
     import pytest
-    with pytest.raises(egm.IncompleteModelOutput):main.make_llm('kenari','glm-4-7-flash:free','fake')('s','u')
+    with pytest.raises(egm.IncompleteModelOutput):main.make_llm('kenari','hy4-flash:free','fake')('s','u')

@@ -27,13 +27,15 @@ from .intake import questions, with_answers
 from .llm_agent import FREE_BASE_URLS, FREE_ONLY_MODELS, make_agent
 from .loop import run_loop
 
-KEY_ENV = {"kenari": "KENARI_API_KEY", "explabs": "EXPLABS_API_KEY", "apinex": "APINEX_API_KEY",
-           "respan": "RESPAN_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
-DEFAULT_MODEL = {"kenari": "glm-4-7-flash:free"}  # flash-class: proven in the loop, fits timeouts
-# Council member per gateway. Non-Kenari defaults come from his 2026-11-12 council scripts and are
-# UNVERIFIED until a live council run; override with RASHI_COUNCIL_MODEL_<PROVIDER>.
-COUNCIL_MODELS = {"kenari": "glm-4-7-flash:free", "respan": "respan/gemini-4-carbon:free",
-                  "explabs": "claude-fable-5.2:free", "apinex": "free/qwen-3.8-max"}
+KEY_ENV = {"kenari": "KENARI_API_KEY", "amd": "AMD_TOKEN_LAB_API_KEY",
+           "freeai": "FREEAI_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
+# Verified live 2026-11-30 (one prompt per provider): hy4-flash answered correctly while
+# glm-4-7-flash:free burned its whole token budget on reasoning and never replied.
+DEFAULT_MODEL = {"kenari": "hy4-flash:free", "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
+# Council member per gateway; all defaults verified live 2026-11-30. AMD access ends 2026-12-13.
+# free.ai needs no real key: set FREEAI_API_KEY=none (any placeholder) to include it.
+# Override with RASHI_COUNCIL_MODEL_<PROVIDER>.
+COUNCIL_MODELS = {"kenari": "hy4-flash:free", "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
 
 
 def council_members(env=os.environ, maker=None):
