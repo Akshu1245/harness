@@ -13,6 +13,8 @@ on his laptop; fleet.report tells him which agents are ready before anything is 
 """
 import subprocess
 import re
+
+from . import scrub_env
 from pathlib import Path
 
 from .loop import changed_since, run_loop, snapshot
@@ -29,10 +31,16 @@ CLI_TEMPLATES = {
 
 
 class CliAgent:
-    """loop.run_loop agent callable: one CLI invocation per iteration, prompt carries goal+feedback."""
+    """loop.run_loop agent callable: one CLI invocation per iteration, prompt carries goal+feedback.
 
-    def __init__(self, argv, timeout=600):
+    Credential scrubbing is default-on: the CLI gets ONLY the key its own model call needs
+    (rashi.scrub_env); every other provider key/token is stripped from its environment.
+    scrub=False restores full inheritance for a CLI that genuinely needs it."""
+
+    def __init__(self, argv, timeout=600, scrub=True, keep_env=()):
         self.argv, self.timeout = argv, timeout
+        cli = argv[0].rsplit("/", 1)[-1] if argv else ""
+        self.env = scrub_env.agent_env(cli=cli, keep=keep_env) if scrub else None
 
     @classmethod
     def for_cli(cls, cmd, timeout=600):
@@ -45,7 +53,8 @@ class CliAgent:
         if feedback:
             prompt += f"\nFailing checks to fix:\n{feedback}"
         argv = [a.replace("{prompt}", prompt) for a in self.argv]
-        p = subprocess.run(argv, cwd=workdir, capture_output=True, text=True, timeout=self.timeout)
+        p = subprocess.run(argv, cwd=workdir, capture_output=True, text=True,
+                           timeout=self.timeout, env=self.env)
         if p.returncode != 0:
             raise RuntimeError(f"{self.argv[0]} exited {p.returncode}: {(p.stderr or p.stdout)[-300:]}")
 

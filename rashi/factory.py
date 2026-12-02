@@ -30,6 +30,7 @@ from pathlib import Path
 from .contract import validate as _validate_contract
 from .loop import emit, run_loop
 from .orchestrate import CliAgent
+from . import scrub_env
 
 # Loop bookkeeping is runtime state, not product code: keep it out of factory commits.
 EXCLUDE = [":(exclude)events.jsonl", ":(exclude)PROGRESS.json", ":(exclude).rashi",
@@ -131,14 +132,17 @@ def diff_last_commit(workdir, cap=12000):
 
 def make_cli_reviewer(argv, workdir, timeout=300):
     """A reviewer agent as a CLI command: goal + committed diff on stdin, must print
-    ACCEPT (optionally notes) or REJECT: <concrete reason>. Anything else fails closed."""
+    ACCEPT (optionally notes) or REJECT: <concrete reason>. Anything else fails closed.
+    The reviewer is an agent too: its environment is credential-scrubbed like any other
+    (rashi.scrub_env), keeping only its own CLI's model key."""
+    env = scrub_env.agent_env(cli=argv[0].rsplit("/", 1)[-1] if argv else "")
     def review(goal, feedback):
         prompt = ("Review the last commit against the goal. Reply with ACCEPT if the diff "
                   "faithfully serves the goal, or REJECT: <concrete reason>.\nGOAL:\n" + goal +
                   "\n\nCOMMITTED DIFF:\n" + diff_last_commit(workdir))
         try:
             p = subprocess.run(argv, input=prompt, cwd=workdir, capture_output=True,
-                               text=True, timeout=timeout)
+                               text=True, timeout=timeout, env=env)
         except (OSError, subprocess.TimeoutExpired) as ex:
             return False, f"reviewer unavailable: {type(ex).__name__}: {str(ex)[:160]}"
         text = (p.stdout or "").strip()
