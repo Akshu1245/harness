@@ -19,6 +19,7 @@ failing than the previous one is undone from the per-step stash in .rashi/rollba
 import hashlib, json, os, subprocess, time
 from pathlib import Path
 
+from . import ledger as _ledger
 from . import memory as _memory
 
 
@@ -202,6 +203,10 @@ def run_loop(spec, agent, state_path=None):
         return "FAILED_INVALID_CHECKS", []
     identity = hashlib.sha256(json.dumps({"goal":spec["goal"],"checks":checks,
                                         "protected":spec.get("protected",[])},sort_keys=True).encode()).hexdigest()
+    # Ledger (audit trail): a spec may name its run; default = the spec identity prefix.
+    # Iterations and the final status are appended; validation-time early returns stay
+    # in events.jsonl only.
+    run_id = str(spec.get("run_id") or identity[:12])
     feedback = ""
     git_commit = spec.get("git_commit")
     review_step = spec.get("review")
@@ -292,6 +297,8 @@ def run_loop(spec, agent, state_path=None):
             status = "FAILED_TAMPERED_PROTECTED_FILES"; break
         log.append({"iter": i, "failed": [r[0] for r in failed], "agent_error": err})
         emit(wd, "iter", iter=i, failed=[r[0] for r in failed], agent_error=err)
+        _ledger.record(wd, run_id, "iter", iter=i, failed=[r[0] for r in failed],
+                       agent_error=err)
         save_state("RUNNING")
         # Regression rollback (B5): a check that passed before this agent step and fails now means
         # the step made things worse - undo it and keep working from the last better tree.
@@ -302,6 +309,7 @@ def run_loop(spec, agent, state_path=None):
             rolled_back = True
             emit(wd, "rollback", iter=i, regressed=regressed, restored=rb["restored"],
                  deleted=rb["deleted"], unrestorable=rb["unrestorable"])
+            _ledger.record(wd, run_id, "rollback", iter=i, regressed=regressed)
             _memory.remember(wd, "rollback", f"iter {i}: rolled back a step that broke {regressed}")
             if rb["unrestorable"]:
                 status = "FAILED_ROLLBACK_INCOMPLETE"; break
@@ -352,6 +360,7 @@ def run_loop(spec, agent, state_path=None):
         status = "FAILED_REVIEW"  # checks passed but the reviewer never accepted: not DONE
     save_state(status)
     emit(wd, "status", status=status, iters=len(log))
+    _ledger.record(wd, run_id, "status", status=status, iters=len(log))
     _memory.remember(wd, "done" if status == "DONE_VERIFIED" else "note",
                      f"goal '{spec['goal'][:120]}' ended {status} after {len(log)} iters")
     return status, log
