@@ -9,6 +9,7 @@
     python -m rashi council "question"    # debate + vote across your configured free gateways
     python -m rashi research "topic"      # find existing OSS for a topic (keyless, zero spend)
     python -m rashi mcp                   # serve rashi tools over MCP stdio (for agent CLIs)
+    python -m rashi probe SPEC EDITS DIR  # try harness-edit candidates; the task's checks pick the winner
 
 `build`/`bench` need one free provider key in the environment (KENARI_API_KEY first,
 then the other free gateways); the coding in `build` is done by the CLI agents fleet
@@ -141,6 +142,11 @@ def main(argv=None):
     bn.add_argument("--out", default="benchmarks/results.jsonl")
     bn.add_argument("--dir", default="/tmp/rashi-bench", help="parent dir for per-task workdirs")
     bn.add_argument("--max-iters", type=int, default=6)
+    pr = sub.add_parser("probe", help="try candidate harness edits on the same task; the task's own checks pick the winner")
+    pr.add_argument("spec", help="loop spec JSON file (goal/checks/protected/workdir)")
+    pr.add_argument("edits", help="JSON file: [{name, prompt_prefix?, prompt_suffix?}]")
+    pr.add_argument("dir", help="output dir; one isolated workdir per candidate")
+    pr.add_argument("--agent", help="coding CLI to probe with (e.g. codex, claude, opencode)")
     args = ap.parse_args(argv)
 
     if args.cmd == "staged-build":
@@ -155,6 +161,18 @@ def main(argv=None):
     if args.cmd == "fleet":
         print(report(detect_all()))
         return 0
+    if args.cmd == "probe":  # no provider key needed itself; the agent CLI brings its own
+        from . import probe as probe_mod
+        from .orchestrate import CliAgent
+        spec = json.loads(Path(args.spec).read_text())
+        edits = json.loads(Path(args.edits).read_text())
+        if not args.agent:
+            print("spec and edits valid; pass --agent to run the probe")
+            return 0
+        result = probe_mod.run_probe(spec, CliAgent.for_cli(args.agent), edits, args.dir)
+        print(json.dumps(result, indent=1))
+        print("winner:", result["winner"] or "none - no candidate passed every check")
+        return 0 if result["winner"] else 1
     if args.cmd == "mcp":
         from .mcp_server import serve
         serve()
