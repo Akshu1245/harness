@@ -33,7 +33,9 @@ DEFAULT_MODEL = {"kenari": "glm-4-7-flash:free"}  # flash-class: proven in the l
 # Council member per gateway. Non-Kenari defaults come from his 2026-11-12 council scripts and are
 # UNVERIFIED until a live council run; override with RASHI_COUNCIL_MODEL_<PROVIDER>.
 COUNCIL_MODELS = {"kenari": "glm-4-7-flash:free", "respan": "respan/gemini-4-carbon:free",
-                  "explabs": "claude-fable-5.2:free", "apinex": "free/qwen-3.8-max"}
+                  "explabs": "ergo-1.0:free", "apinex": "free/qwen-3.8-max"}
+# explabs council default verified live 2026-12-03: ergo-1.0:free answered correctly, cost 0.0
+# (needs a real token budget - it reasons before replying; 64 completion tokens for 17*23).
 
 
 def council_members(env=os.environ, maker=None):
