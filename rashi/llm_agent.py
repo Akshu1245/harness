@@ -15,7 +15,10 @@ FREE_BASE_URLS = {
 }
 # Providers that also sell paid models: only these model ids are allowed (free ones).
 FREE_ONLY_MODELS = {"kenari": lambda m: m.endswith(":free") or m == "kenari-free",
-                    "openrouter": lambda m: m.endswith(":free")}
+                    "openrouter": lambda m: m.endswith(":free"),
+                    # explabs turned credit-gated for most models 2026-11-30; only these are
+                    # verified cost 0.0 live (ergo-1.0:free on 2026-12-03, gpt-6-luna on 2026-12-02)
+                    "explabs": lambda m: m.endswith(":free") or m == "gpt-6-luna"}
 class SpendGate:
     """Daily call cap at the provider call path, persisted in one JSON file. Every allowed model is
     free by construction (FREE_BASE_URLS + FREE_ONLY_MODELS), so this guards free-tier rate limits
