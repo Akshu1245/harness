@@ -35,7 +35,7 @@ def test_final_checks_and_task_directories_are_shown_before_approval(tmp_path):
 
 def exercise_mcp(tmp_path,monkeypatch,action,capability=True):
     from rashi import __main__ as main
-    monkeypatch.setattr(main,'find_llm',lambda:('kenari','glm-4-7-flash:free','fake'))
+    monkeypatch.setattr(main,'find_llm',lambda:('kenari','hy4-flash:free','fake'))
     monkeypatch.setattr(main,'make_llm',lambda *a:fake_llm)
     monkeypatch.setattr(build,'detect_all',lambda:{})
     calls=[]
@@ -69,7 +69,7 @@ def test_mcp_decline_or_missing_capability_never_runs_agent(tmp_path,monkeypatch
 
 def test_mcp_legacy_protocol_never_elicits(tmp_path,monkeypatch):
     from rashi import __main__ as main
-    monkeypatch.setattr(main,'find_llm',lambda:('kenari','glm-4-7-flash:free','fake'))
+    monkeypatch.setattr(main,'find_llm',lambda:('kenari','hy4-flash:free','fake'))
     messages=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{'elicitation':{}}}},
               {'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'rashi_build','arguments':{'goal':'g','dir':str(tmp_path)}}}]
     output=io.StringIO()
@@ -81,7 +81,7 @@ def test_mcp_legacy_protocol_never_elicits(tmp_path,monkeypatch):
 
 def test_mcp_eof_during_approval_denies_without_hanging(tmp_path,monkeypatch):
     from rashi import __main__ as main
-    monkeypatch.setattr(main,'find_llm',lambda:('kenari','glm-4-7-flash:free','fake'))
+    monkeypatch.setattr(main,'find_llm',lambda:('kenari','hy4-flash:free','fake'))
     monkeypatch.setattr(main,'make_llm',lambda *a:fake_llm)
     monkeypatch.setattr(build,'detect_all',lambda:{})
     messages=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-06-18','capabilities':{'elicitation':{}}}},

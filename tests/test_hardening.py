@@ -92,7 +92,7 @@ def test_agent_context_is_capped(tmp_path):
     class Cl:
         chat = type("C", (), {"completions": Comp()})()
 
-    make_agent("apinex", "free/x", "k", client=Cl())("goal", "", str(tmp_path))
+    make_agent("amd", "d3-flash", "k", client=Cl())("goal", "", str(tmp_path))
     assert len(seen["prompt"]) < 30000
 
 
@@ -113,7 +113,7 @@ def test_spend_gate_cap_rollover_and_corrupt_file(tmp_path):
     g.check("kenari"); g.check("kenari")
     with pytest.raises(RuntimeError):
         g.check("kenari")
-    g.check("apinex")  # cap is per provider
+    g.check("amd")  # cap is per provider
     (tmp_path / ".spend.json").write_text("{corrupt")
     g.check("kenari")  # corrupt state recovers to a fresh day instead of crashing
     data = json.loads((tmp_path / ".spend.json").read_text())

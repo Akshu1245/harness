@@ -25,18 +25,27 @@ from . import bench as benchmod
 from .build import one_press
 from .fleet import detect_all, report
 from .intake import questions, with_answers
-from .llm_agent import FREE_BASE_URLS, FREE_ONLY_MODELS, make_agent
+from .llm_agent import FREE_BASE_URLS, FREE_ONLY_MODELS, OPEN_ENDED_TOKEN_FLOORS, make_agent
 from .loop import run_loop
 
-KEY_ENV = {"kenari": "KENARI_API_KEY", "explabs": "EXPLABS_API_KEY", "apinex": "APINEX_API_KEY",
-           "respan": "RESPAN_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
-DEFAULT_MODEL = {"kenari": "glm-4-7-flash:free"}  # flash-class: proven in the loop, fits timeouts
-# Council member per gateway. Non-Kenari defaults come from his 2026-11-12 council scripts and are
-# UNVERIFIED until a live council run; override with RASHI_COUNCIL_MODEL_<PROVIDER>.
-COUNCIL_MODELS = {"kenari": "glm-4-7-flash:free", "respan": "respan/gemini-4-carbon:free",
-                  "explabs": "ergo-1.0:free", "apinex": "free/qwen-3.8-max"}
-# explabs council default verified live 2026-12-03: ergo-1.0:free answered correctly, cost 0.0
-# (needs a real token budget - it reasons before replying; 64 completion tokens for 17*23).
+KEY_ENV = {"explabs": "EXPLABS_API_KEY", "kenari": "KENARI_API_KEY", "amd": "AMD_TOKEN_LAB_API_KEY",
+           "freeai": "FREEAI_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
+# Provider preference per task class (measured live 2026-12-03, zero spend):
+# coding: ergo-1.0:free is the best free coding model in the harness (8/8 hidden multi-file
+# tests, 3-4x faster and 3-4x fewer tokens than the next best free model).
+# open: open-ended/research work goes to ernie-5-5-flash-preview:free (ergo burned a 16384-token
+# budget with ZERO output on open-ended research; ernie answered at 1500).
+PROVIDER_ORDER = {"coding": ("explabs", "kenari", "amd", "freeai", "openrouter"),
+                  "open": ("kenari", "explabs", "amd", "freeai", "openrouter")}
+DEFAULT_MODEL = {"explabs": "ergo-1.0:free", "kenari": "ernie-5-5-flash-preview:free",
+                 "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
+# Council member per gateway; all defaults verified live 2026-12-03. AMD access ends 2026-12-13.
+# free.ai needs no real key: set FREEAI_API_KEY=none (any placeholder) to include it.
+# explabs default verified live 2026-12-03: ergo-1.0:free, cost 0.0 (it reasons before replying;
+# simple tasks need 900+ max_tokens, open-ended 32768 - floors live in llm_agent).
+# Override with RASHI_COUNCIL_MODEL_<PROVIDER>.
+COUNCIL_MODELS = {"explabs": "ergo-1.0:free", "kenari": "ernie-5-5-flash-preview:free",
+                  "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
 
 
 def council_members(env=os.environ, maker=None):
@@ -58,9 +67,11 @@ def council_members(env=os.environ, maker=None):
     return members
 
 
-def find_llm(env=os.environ):
-    """(provider, model, key) for the first configured free gateway, else None."""
-    for provider, var in KEY_ENV.items():
+def find_llm(env=os.environ, task="coding"):
+    """(provider, model, key) for the first configured free gateway for this task class.
+    task="coding" prefers ergo on explabs; task="open" prefers ernie on kenari."""
+    for provider in PROVIDER_ORDER.get(task, PROVIDER_ORDER["coding"]):
+        var = KEY_ENV[provider]
         key = env.get(var)
         if not key:
             continue
@@ -77,7 +88,9 @@ def make_llm(provider, model, key):
     client = OpenAI(base_url=FREE_BASE_URLS[provider], api_key=key, timeout=90)
 
     def llm(system, user):
-        r = client.chat.completions.create(model=model, max_tokens=4000, messages=[
+        # Open-ended floor: ergo returned ZERO output at 16384 on research (measured 2026-12-03).
+        max_tokens = max(4000, OPEN_ENDED_TOKEN_FLOORS.get(model, 0))
+        r = client.chat.completions.create(model=model, max_tokens=max_tokens, messages=[
             {"role": "system", "content": system}, {"role": "user", "content": user}])
         if getattr(r.choices[0], "finish_reason", None) == "length":
             from .egm import IncompleteModelOutput
@@ -256,8 +269,8 @@ def main(argv=None):
             print("artifacts:", ", ".join(result["artifacts"]))
             print(f"preview them with: rashi preview {args.dir}")
         return 0 if result["status"] == "DONE_VERIFIED" else 1
-    # ask / build / bench
-    found = find_llm()
+    # ask / build / bench: ask and build draft prose/specs (open-ended); bench codes.
+    found = find_llm(task="coding" if args.cmd == "bench" else "open")
     if not found:
         print("No free provider key in the environment. Set one of: "
               + ", ".join(KEY_ENV.values()), file=sys.stderr)

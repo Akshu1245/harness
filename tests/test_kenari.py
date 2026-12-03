@@ -8,7 +8,7 @@ def test_kenari_paid_model_refused():
 
 
 def test_kenari_free_models_allowed():
-    make_agent("kenari", "glm-4-7-flash:free", "k", client=object())
+    make_agent("kenari", "hy4-flash:free", "k", client=object())
     make_agent("kenari", "kenari-free", "k", client=object())
 
 
@@ -18,7 +18,7 @@ def test_spend_gate_daily_cap(tmp_path):
     g.check("kenari")
     with pytest.raises(RuntimeError):
         g.check("kenari")
-    g.check("explabs")  # caps are per provider
+    g.check("amd")  # caps are per provider
 
 
 def test_make_agent_refuses_paid_by_default_and_allows_explicit_optin():

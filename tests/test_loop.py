@@ -57,7 +57,7 @@ def test_agent_with_fake_client_applies_files(tmp_path):
     class Comp:
         def create(self, **k): return Resp()
     class Cl: chat = type("C", (), {"completions": Comp()})()
-    make_agent("apinex", "free/x", "k", client=Cl())("goal", "", str(tmp_path))
+    make_agent("amd", "d3-flash", "k", client=Cl())("goal", "", str(tmp_path))
     assert (tmp_path / "s.py").read_text() == "VALUE = 1\n"
 
 def test_agent_records_token_usage_event(tmp_path):
@@ -68,11 +68,11 @@ def test_agent_records_token_usage_event(tmp_path):
     class Comp:
         def create(self, **k): return Resp()
     class Cl: chat = type("C", (), {"completions": Comp()})()
-    make_agent("apinex", "free/x", "k", client=Cl())("goal", "", str(tmp_path))
+    make_agent("amd", "d3-flash", "k", client=Cl())("goal", "", str(tmp_path))
     rows = [json.loads(l) for l in (tmp_path / "events.jsonl").read_text().splitlines()]
     call = [r for r in rows if r["kind"] == "llm_call"]
     assert call and call[0]["prompt_tokens"] == 11 and call[0]["completion_tokens"] == 7
-    assert call[0]["provider"] == "apinex" and call[0]["model"] == "free/x"
+    assert call[0]["provider"] == "amd" and call[0]["model"] == "d3-flash"
 
 
 def test_no_progress_guard_emits_advisory_warning(tmp_path):

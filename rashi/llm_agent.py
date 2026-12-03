@@ -5,20 +5,33 @@ from openai import OpenAI
 
 from .loop import emit
 
-# Providers allowed for automatic use. Paid gateway (Coarena) is deliberately absent.
+# Providers allowed for automatic use. Paid gateway (Coarena) is deliberately absent, and so are
+# Respan, Experiential Labs and APInex: verified live on 2026-11-30, all three ended free
+# inference (credits / purchase / $5 top-up now required) even though their keys still work.
 FREE_BASE_URLS = {
-    "apinex": "https://api.apinex.bond/v1",
-    "respan": "https://gateway.respan.ai/v1",
-    "explabs": "https://api.experientiallabs.ai/v1",
-    "openrouter": "https://openrouter.ai/api/v1",
+    "explabs": "https://api.experientiallabs.ai/v1",  # free again 2026-12-03 (ergo-1.0:free, gpt-6-luna)
     "kenari": "https://kenari.id/v1",
+    "amd": "https://api.tokenlab.amd.com/v1",   # AMD Token Lab: free 10-point lab, ends 2026-12-13
+    "freeai": "https://api.free.ai/v1",          # open API; set FREEAI_API_KEY=none to enable
+    "openrouter": "https://openrouter.ai/api/v1",
 }
 # Providers that also sell paid models: only these model ids are allowed (free ones).
+# amd and freeai serve only free models by design (amd until 2026-12-13), so any id passes.
 FREE_ONLY_MODELS = {"kenari": lambda m: m.endswith(":free") or m == "kenari-free",
                     "openrouter": lambda m: m.endswith(":free"),
                     # explabs turned credit-gated for most models 2026-11-30; only these are
                     # verified cost 0.0 live (ergo-1.0:free on 2026-12-03, gpt-6-luna on 2026-12-02)
-                    "explabs": lambda m: m.endswith(":free") or m == "gpt-6-luna"}
+                    "explabs": lambda m: m.endswith(":free") or m == "gpt-6-luna",
+                    "amd": lambda m: True,
+                    "freeai": lambda m: True}
+
+# Measured token floors (2026-12-03 live runs): ergo reasons before replying, so a small
+# cap returns empty. 40 tokens -> nothing; 900+ works on simple tasks; open-ended research
+# needed 32768 (16384 returned ZERO output). make_agent raises max_tokens to the floor.
+MODEL_TOKEN_FLOORS = {"ergo-1.0:free": 900}
+# Open-ended one-shot calls (ask/build spec drafting, council): much larger budget.
+# Measured 2026-12-03: ergo returned ZERO output at 16384 on an open-ended research prompt.
+OPEN_ENDED_TOKEN_FLOORS = {"ergo-1.0:free": 32768}
 class SpendGate:
     """Daily call cap at the provider call path, persisted in one JSON file. Every allowed model is
     free by construction (FREE_BASE_URLS + FREE_ONLY_MODELS), so this guards free-tier rate limits
@@ -84,6 +97,7 @@ def make_agent(provider, model, api_key, protected=(), max_tokens=1500, client=N
     if check and not check(model) and not allow_paid:
         raise ValueError(f"paid model refused on {provider}: {model} "
                          "(opt in with allow_paid=True or RASHI_ALLOW_PAID=1 - that spends real money)")
+    max_tokens = max(max_tokens, MODEL_TOKEN_FLOORS.get(model, 0))
     client = client or OpenAI(base_url=FREE_BASE_URLS[provider], api_key=api_key, timeout=90)
 
     def agent(goal, feedback, workdir):

@@ -21,3 +21,18 @@ def test_explabs_refuses_other_models_without_paid_opt_in():
 def test_council_default_is_ergo_free():
     from rashi.__main__ import COUNCIL_MODELS
     assert COUNCIL_MODELS["explabs"] == "ergo-1.0:free"
+
+
+def test_task_routing_prefers_ergo_for_coding_ernie_for_open():
+    from rashi.__main__ import find_llm
+    env = {"EXPLABS_API_KEY": "e", "KENARI_API_KEY": "k"}
+    assert find_llm(env, task="coding") == ("explabs", "ergo-1.0:free", "e")
+    assert find_llm(env, task="open") == ("kenari", "ernie-5-5-flash-preview:free", "k")
+    # falls through to the other provider when the preferred one has no key
+    assert find_llm({"KENARI_API_KEY": "k"}, task="coding") == ("kenari", "ernie-5-5-flash-preview:free", "k")
+
+
+def test_token_floors_cover_ergo():
+    from rashi.llm_agent import MODEL_TOKEN_FLOORS, OPEN_ENDED_TOKEN_FLOORS
+    assert MODEL_TOKEN_FLOORS["ergo-1.0:free"] >= 900
+    assert OPEN_ENDED_TOKEN_FLOORS["ergo-1.0:free"] >= 32768

@@ -49,7 +49,7 @@ def test_ask_without_key_is_an_honest_error(monkeypatch):
 def test_mcp_build_never_auto_approves_spec(monkeypatch):
     from rashi import __main__ as m
     from rashi import build
-    monkeypatch.setattr(m, 'find_llm', lambda: ('kenari','glm-4-7-flash:free','k'))
+    monkeypatch.setattr(m, 'find_llm', lambda **kw: ('kenari','hy4-flash:free','k'))
     monkeypatch.setattr(build, 'one_press', lambda *a, **kw: (_ for _ in ()).throw(AssertionError('must not run')))
     text, err = mcp_server.call_tool('rashi_build', {'goal':'g','dir':'.'})
     assert err and 'approval' in text
