@@ -29,13 +29,14 @@ from .loop import run_loop
 
 KEY_ENV = {"kenari": "KENARI_API_KEY", "amd": "AMD_TOKEN_LAB_API_KEY",
            "freeai": "FREEAI_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
-# Verified live 2026-11-30 (one prompt per provider): hy4-flash answered correctly while
-# glm-4-7-flash:free burned its whole token budget on reasoning and never replied.
-DEFAULT_MODEL = {"kenari": "hy4-flash:free", "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
-# Council member per gateway; all defaults verified live 2026-11-30. AMD access ends 2026-12-13.
+# Verified live 2026-12-03 (one prompt per provider, harness default 1500 max_tokens):
+# ernie-5-5-flash-preview answered correctly (hy4-flash was removed by kenari within 4 days;
+# flint-v1-0:free is listed but its upstream is 503).
+DEFAULT_MODEL = {"kenari": "ernie-5-5-flash-preview:free", "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
+# Council member per gateway; all defaults verified live 2026-12-03. AMD access ends 2026-12-13.
 # free.ai needs no real key: set FREEAI_API_KEY=none (any placeholder) to include it.
 # Override with RASHI_COUNCIL_MODEL_<PROVIDER>.
-COUNCIL_MODELS = {"kenari": "hy4-flash:free", "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
+COUNCIL_MODELS = {"kenari": "ernie-5-5-flash-preview:free", "amd": "DeepSeek-V4.1-Flash", "freeai": "qwen7b"}
 
 
 def council_members(env=os.environ, maker=None):

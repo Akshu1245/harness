@@ -20,7 +20,7 @@ def test_fleet_command_prints_report(tmp_path, monkeypatch, capsys):
 
 def test_find_llm_prefers_configured_free_provider():
     assert find_llm({}) is None
-    assert find_llm({"KENARI_API_KEY": "k"}) == ("kenari", "hy4-flash:free", "k")
+    assert find_llm({"KENARI_API_KEY": "k"}) == ("kenari", "ernie-5-5-flash-preview:free", "k")
     # respan/explabs/apinex ended free inference on 2026-11-30: removed, not picked even with a key
     assert find_llm({"RESPAN_API_KEY": "k"}) is None
     assert find_llm({"AMD_TOKEN_LAB_API_KEY": "k"}) == ("amd", "DeepSeek-V4.1-Flash", "k")
@@ -195,7 +195,7 @@ def test_council_members_need_key_and_model(monkeypatch):
     env = {"KENARI_API_KEY": "k1", "AMD_TOKEN_LAB_API_KEY": "k2", "FREEAI_API_KEY": "none",
            "OPENROUTER_API_KEY": ""}
     members = m.council_members(env=env, maker=maker)
-    assert set(members) == {"kenari/hy4-flash:free", "amd/DeepSeek-V4.1-Flash", "freeai/qwen7b"}
+    assert set(members) == {"kenari/ernie-5-5-flash-preview:free", "amd/DeepSeek-V4.1-Flash", "freeai/qwen7b"}
 
 
 def test_council_members_env_override_and_openrouter_opt_in(monkeypatch):
