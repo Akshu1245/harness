@@ -1,0 +1,7 @@
+# Lint config for the uloop package (merged from openloop).
+line-length = 100
+target-version = "py311"
+
+[lint.per-file-ignores]
+# Typer's dependency-injection pattern uses typer.Option()/typer.Argument() as defaults.
+"uloop/cli.py" = ["B008"]
