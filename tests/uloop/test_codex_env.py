@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -28,6 +29,8 @@ from uloop.hosts.codex_skills import (
 from uloop.models import HostTask, Phase, PreparedHostTask
 
 runner = CliRunner()
+
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 DUPLICATE_YAML = """---
 name: alpha-vantage
@@ -555,8 +558,8 @@ def test_scan_skills_dir_mixed(tmp_path: Path):
 def test_cli_doctor_host_codex_help():
     result = runner.invoke(app, ["doctor", "--help"])
     assert result.exit_code == 0
-    assert "--host" in result.stdout
-    assert "--repair" in result.stdout
+    assert "--host" in _ANSI.sub("", result.stdout)
+    assert "--repair" in _ANSI.sub("", result.stdout)
 
 
 def test_backup_file_helper(tmp_path: Path):

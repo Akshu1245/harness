@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -16,6 +17,8 @@ from uloop.hosts.gemini_env import classify_cli_error, parse_headless_syntax
 from uloop.models import HostExecutionResult, HostTask, Phase, PreparedHostTask
 
 runner = CliRunner()
+
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 HELP_WITH_PROMPT = """
 Usage: gemini [options]
@@ -548,7 +551,7 @@ def test_parse_headless_syntax_from_help():
 def test_cli_doctor_host_gemini_help():
     result = runner.invoke(app, ["doctor", "--help"])
     assert result.exit_code == 0
-    assert "--host" in result.stdout
+    assert "--host" in _ANSI.sub("", result.stdout)
 
 
 @pytest.mark.asyncio
