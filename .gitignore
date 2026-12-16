@@ -23,3 +23,12 @@ PROGRESS.json
 build/
 dist/
 *.egg-info/
+
+# uloop runtime state (merged from openloop)
+.loop/
+.loop-write-lock
+*.db
+worktrees/
+.loop-defaults/design-catalog/awesome-design-md/
+.coverage
+htmlcov/

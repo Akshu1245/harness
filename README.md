@@ -24,6 +24,12 @@ Experimental multi-model coding harness. Status: **early prototype**. This READM
 
 The war room event stream of a real `rashi factory factory.json . --agent codex --reviewer ... --yes` run: definition hash recorded, checks passed, the reviewer accepted the committed diff, status DONE_VERIFIED. The run declared `artifacts: [app.py]`, and [this is that artifact: a real running Streamlit app served by `rashi preview`](docs/screenshots/factory-streamlit-app.png), the artifacts-style live-app output ([static files preview too](docs/screenshots/factory-preview.png)). The coding agent in this capture is a scripted stand-in CLI; a live model-driven factory run is still unverified.
 
+## uloop: the merged OpenLoop control plane (`src/uloop`, CLI `loop`)
+
+OpenLoop (Akshu1245/openloop @ 347649c) now lives here as the `uloop` package. `rashi/loop.py` stays the runtime loop that closes a task on exit codes. `uloop` adds the control plane around it: worktree-per-job with merge-back and conflict reporting, phases, budgets and approvals, git evidence and anti-cheat checks on diffs, secret redaction in verifier output, capability-probed host adapters (Claude Code, Codex, Gemini, OpenCode, Aider and others), and a governed evolution queue (propose, benchmark, promote, roll back). Its docs are in `docs/uloop/`.
+
+Tested: `tests/uloop` (472 tests, uloop coverage 74.6%) runs alongside rashi's suite. The two packages do not call each other yet; wiring them together is follow-up work.
+
 ## Still partial or not built
 
 Full coding-agent sandbox isolation, verified model-role/default selection, real-model DSH/UI
