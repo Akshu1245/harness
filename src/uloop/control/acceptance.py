@@ -204,8 +204,10 @@ def _has_test_evidence(implementation_files: list[str], checks: dict[str, Any]) 
             return True
     pytest_info = checks.get("pytest") or {}
     npm = checks.get("npm_test") or {}
+    caller = checks.get("caller_checks") or {}
     return bool(
-        (pytest_info.get("available") and pytest_info.get("executed") and pytest_info.get("passed") is True)
+        (caller.get("executed") and caller.get("passed") is True)
+        or (pytest_info.get("available") and pytest_info.get("executed") and pytest_info.get("passed") is True)
         or (npm.get("available") and npm.get("executed") and npm.get("passed") is True)
     )
 

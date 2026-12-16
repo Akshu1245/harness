@@ -17,7 +17,13 @@ _ADMIN_PREFIXES = (
     "reports\\",
     ".git/",
     ".git\\",
+    # rashi's verified-loop state when it runs as the uloop "rashi" host
+    ".rashi/",
+    ".spill/",
 )
+
+# rashi loop bookkeeping, administrative only at the worktree root
+_ADMIN_ROOT_FILES = {"PROGRESS.json", "events.jsonl", ".replay.jsonl"}
 
 _ADMIN_NAMES = {
     "DESIGN.md",
@@ -47,6 +53,8 @@ def is_administrative_path(path: str) -> bool:
     if not rel:
         return True
     name = PurePosixPath(rel).name
+    if rel in _ADMIN_ROOT_FILES:
+        return True
     if name in _ADMIN_NAMES:
         return True
     lowered = rel.lower()

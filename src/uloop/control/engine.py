@@ -915,6 +915,15 @@ class LoopEngine:
         )
         return transition(self.store, run, Phase.DETERMINISTIC_VERIFICATION)
 
+    def _caller_checks(self, run: RunRecord) -> list[dict[str, str]] | None:
+        """Checks uloop must re-run itself because the host's own verdict is
+        not evidence: today only the rashi host, whose definition names them."""
+        if run.host_id != "rashi":
+            return None
+        from uloop.hosts.rashi_factory import caller_checks_for
+
+        return caller_checks_for(self.cfg.project_root) or None
+
     def _phase_verify(self, run: RunRecord) -> RunRecord:
         evidence_dir = self.cfg.resolve(self.cfg.paths.evidence) / run.run_id
         wt = Path(run.worktree or self.cfg.project_root)
@@ -928,6 +937,7 @@ class LoopEngine:
             goal_criteria=run.goal_criteria,
             host_executed=host_executed,
             coding_goal=coding,
+            caller_checks=self._caller_checks(run),
         )
         root_ver = run_verification(
             self.cfg.project_root,
@@ -1155,6 +1165,8 @@ class LoopEngine:
             goal_criteria=run.goal_criteria,
             host_executed=host_executed,
             coding_goal=coding,
+            caller_checks=self._caller_checks(run),
+            caller_checks_cwd=Path(run.worktree or self.cfg.project_root),
         )
         self._merge_implementation(
             run, Path(run.worktree or self.cfg.project_root), self.cfg.project_root
