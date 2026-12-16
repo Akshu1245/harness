@@ -11,8 +11,9 @@ because it needs a caller-owned definition of the checks:
   factory definition (checks, protected, bounds, review, git, artifacts). Its
   ``goal`` is optional; the uloop task's goal is used when it is missing.
 * ``LOOP_RASHI_AGENT``: the coding agent CLI rashi drives (one of
-  ``rashi.orchestrate.CLI_TEMPLATES``: codex, claude, opencode, aider, droid,
-  gemini).
+  ``rashi.orchestrate.CLI_TEMPLATES``: codex, claude, claude-safe, opencode,
+  aider, droid, gemini). ``claude-safe`` edits files without skipping
+  Claude Code's permission checks.
 
 Without both, ``detect`` reports the host unavailable and uloop falls back to
 prompt-file mode, the same honest fallback every other host uses.

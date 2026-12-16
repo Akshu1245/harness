@@ -23,7 +23,7 @@ SCRUB_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD", "_PRIVATE_KEY")
 # CLI command -> the only credential variables that CLI's own model call may need.
 CLI_KEEP = {
     "codex": ("OPENAI_API_KEY",),
-    "claude": ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"),
+    "claude": ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN"),
     "gemini": ("GOOGLE_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY"),
     "opencode": (),   # reads its own provider config; nothing is granted by default
     "aider": (),
