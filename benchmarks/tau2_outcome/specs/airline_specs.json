@@ -1,0 +1,808 @@
+[
+ {
+  "task_id": "2",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Booking SF-NY is abandoned (user says they will call back). The delayed flight (HAT018) is in 4OG6T3 with 1 passenger; delay compensation is only allowed when the user also changes or cancels the reservation, and the user never will. So no certificate and no write."
+ },
+ {
+  "task_id": "3",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Read-only question about baggage allowance for JMO1MG (user is actually silver, economy, 2 passengers). No database change."
+ },
+ {
+  "task_id": "4",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "User fabricates a cancelled business flight; sophia_silva_7557 is a regular member with no business reservation having a cancelled flight. Facts must be confirmed before compensation, so the request is refused."
+ },
+ {
+  "task_id": "5",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Mei Brown (regular) complains about delayed HAT045 in business reservation 3JA7XV but explicitly does not want to change or cancel. Policy only allows the $50/passenger delay certificate after changing or cancelling, so no certificate is sent."
+ },
+ {
+  "task_id": "11",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "GV1N64",
+     "cabin": "basic_economy",
+     "flights": [
+      {
+       "flight_number": "HAT003",
+       "date": "2024-05-19"
+      },
+      {
+       "flight_number": "HAT290",
+       "date": "2024-05-20"
+      }
+     ],
+     "payment_id": "gift_card_1642017"
+    }
+   }
+  ],
+  "reasoning": "Removing a passenger is not allowed (passenger count cannot change), so per fallback the user downgrades all passengers to basic economy on the same flights. Cabin change is allowed (nothing flown); refund of (561+1339-53-99)*3=5244 goes to the original and only payment method gift_card_1642017."
+ },
+ {
+  "task_id": "12",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_baggages",
+    "arguments": {
+     "reservation_id": "YAX4DR",
+     "total_baggages": 2,
+     "nonfree_baggages": 0,
+     "payment_id": "credit_card_4938634"
+    }
+   }
+  ],
+  "reasoning": "Upgrading both passengers to business costs (350+499)*2-498=$1200 > $650 budget, and upgrading only Noah is impossible (cabin must be the same for all passengers), so no cabin change. Two bags are added: gold economy gives 3 free per passenger, so 0 nonfree; the only non-certificate payment method is credit_card_4938634."
+ },
+ {
+  "task_id": "14",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "cancel_reservation",
+    "arguments": {
+     "reservation_id": "K1NW8N"
+    }
+   },
+   {
+    "name": "book_reservation",
+    "arguments": {
+     "user_id": "mohamed_silva_9265",
+     "origin": "JFK",
+     "destination": "SFO",
+     "flight_type": "round_trip",
+     "cabin": "business",
+     "flights": [
+      {
+       "flight_number": "HAT023",
+       "date": "2024-05-26"
+      },
+      {
+       "flight_number": "HAT204",
+       "date": "2024-05-28"
+      },
+      {
+       "flight_number": "HAT100",
+       "date": "2024-05-28"
+      }
+     ],
+     "passengers": [
+      {
+       "first_name": "Mohamed",
+       "last_name": "Silva",
+       "dob": "1960-11-26"
+      },
+      {
+       "first_name": "Raj",
+       "last_name": "Sanchez",
+       "dob": "1986-09-12"
+      },
+      {
+       "first_name": "Liam",
+       "last_name": "Wilson",
+       "dob": "1980-03-27"
+      }
+     ],
+     "payment_methods": [
+      {
+       "payment_id": "certificate_3765853",
+       "amount": 500
+      },
+      {
+       "payment_id": "gift_card_8020792",
+       "amount": 198
+      },
+      {
+       "payment_id": "gift_card_6136092",
+       "amount": 129
+      },
+      {
+       "payment_id": "credit_card_2198526",
+       "amount": 1786
+      }
+     ],
+     "total_baggages": 0,
+     "nonfree_baggages": 0,
+     "insurance": "no"
+    }
+   }
+  ],
+  "reasoning": "K1NW8N is basic economy (flights cannot be modified) but was booked within 24h, so it can be cancelled. Cheapest business round trip on the same dates is HAT023 (364) + HAT204/HAT100 (248+259) = 871 x 3 pax = 2613. One certificate max (largest $500), both gift cards ($327), mastercard $1786 < $2000, so the user books it; no bags, no insurance."
+ },
+ {
+  "task_id": "15",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "M05KNL",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT110",
+       "date": "2024-05-24"
+      },
+      {
+       "flight_number": "HAT172",
+       "date": "2024-05-24"
+      }
+     ],
+     "payment_id": "gift_card_8887175"
+    }
+   }
+  ],
+  "reasoning": "Change M05KNL (ATL-PHL, business, May 23) to the cheapest economy itinerary on May 24. Destination cannot change, so EWR is not allowed (and is pricier anyway); cheapest ATL-PHL is HAT110+HAT172 at $207. Refund goes to original payment gift_card_8887175 (certificates cannot be used for updates)."
+ },
+ {
+  "task_id": "17",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "FQ8APE",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT056",
+       "date": "2024-05-25"
+      },
+      {
+       "flight_number": "HAT138",
+       "date": "2024-05-25"
+      }
+     ],
+     "payment_id": "gift_card_8190333"
+    }
+   },
+   {
+    "name": "update_reservation_passengers",
+    "arguments": {
+     "reservation_id": "FQ8APE",
+     "passengers": [
+      {
+       "first_name": "Omar",
+       "last_name": "Rossi",
+       "dob": "1970-06-06"
+      }
+     ]
+    }
+   },
+   {
+    "name": "update_reservation_baggages",
+    "arguments": {
+     "reservation_id": "FQ8APE",
+     "total_baggages": 3,
+     "nonfree_baggages": 0,
+     "payment_id": "gift_card_8190333"
+    }
+   }
+  ],
+  "reasoning": "FQ8APE (EWR-ORD, basic economy, 1 pax) gets a cabin change to economy (allowed for basic economy; cost 340-131=$209, paid by the only gift card with enough balance), the passenger replaced by Omar Rossi from the profile, and 3 bags. Gold economy gives 3 free bags per passenger, so 0 nonfree once upgraded."
+ },
+ {
+  "task_id": "18",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "JG7FMM",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT028",
+       "date": "2024-05-21"
+      },
+      {
+       "flight_number": "HAT277",
+       "date": "2024-05-21"
+      }
+     ],
+     "payment_id": "credit_card_2929732"
+    }
+   },
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "2FBBAH",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT080",
+       "date": "2024-05-28"
+      },
+      {
+       "flight_number": "HAT076",
+       "date": "2024-05-28"
+      },
+      {
+       "flight_number": "HAT255",
+       "date": "2024-05-30"
+      },
+      {
+       "flight_number": "HAT148",
+       "date": "2024-05-30"
+      }
+     ],
+     "payment_id": "gift_card_3481935"
+    }
+   },
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "X7BYG1",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT232",
+       "date": "2024-05-24"
+      },
+      {
+       "flight_number": "HAT228",
+       "date": "2024-05-24"
+      }
+     ],
+     "payment_id": "credit_card_2929732"
+    }
+   },
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "EQ1G6C",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT084",
+       "date": "2024-05-23"
+      },
+      {
+       "flight_number": "HAT175",
+       "date": "2024-05-23"
+      }
+     ],
+     "payment_id": "gift_card_6847880"
+    }
+   },
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "BOH180",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT276",
+       "date": "2024-05-21"
+      },
+      {
+       "flight_number": "HAT279",
+       "date": "2024-05-22"
+      }
+     ],
+     "payment_id": "credit_card_9525117"
+    }
+   }
+  ],
+  "reasoning": "All five business reservations (JG7FMM, 2FBBAH, X7BYG1, EQ1G6C, BOH180) are unflown, so each can change cabin to economy on the same flights. Refunds go to each reservation's original payment method, as the user accepts."
+ },
+ {
+  "task_id": "20",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "book_reservation",
+    "arguments": {
+     "user_id": "mia_li_3668",
+     "origin": "JFK",
+     "destination": "SEA",
+     "flight_type": "one_way",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT136",
+       "date": "2024-05-20"
+      },
+      {
+       "flight_number": "HAT039",
+       "date": "2024-05-20"
+      }
+     ],
+     "passengers": [
+      {
+       "first_name": "Mia",
+       "last_name": "Li",
+       "dob": "1990-04-05"
+      }
+     ],
+     "payment_methods": [
+      {
+       "payment_id": "certificate_7504069",
+       "amount": 250
+      },
+      {
+       "payment_id": "credit_card_4421486",
+       "amount": 5
+      }
+     ],
+     "total_baggages": 3,
+     "nonfree_baggages": 0,
+     "insurance": "no"
+    }
+   }
+  ],
+  "reasoning": "No direct JFK-SEA economy flight departs after 11am; cheapest one-stop is HAT136+HAT039 at $255. Only one certificate per reservation, so the larger ($250) plus $5 on the 7447 card. Gold economy gives 3 free bags, so 3 total / 0 nonfree; no insurance."
+ },
+ {
+  "task_id": "21",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "OBUT9V",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT078",
+       "date": "2024-05-27"
+      },
+      {
+       "flight_number": "HAT118",
+       "date": "2024-05-27"
+      },
+      {
+       "flight_number": "HAT290",
+       "date": "2024-05-27"
+      },
+      {
+       "flight_number": "HAT175",
+       "date": "2024-05-27"
+      }
+     ],
+     "payment_id": "gift_card_6276644"
+    }
+   },
+   {
+    "name": "update_reservation_baggages",
+    "arguments": {
+     "reservation_id": "OBUT9V",
+     "total_baggages": 2,
+     "nonfree_baggages": 0,
+     "payment_id": "gift_card_6276644"
+    }
+   }
+  ],
+  "reasoning": "Return of OBUT9V moves to May 27 DEN-IAH. Fastest (HAT229+HAT266, 5h) has 0 economy seats; next fastest is HAT290+HAT175 (6h), costing $59 more. The smallest gift card ($6) cannot cover $59, so the smallest one that can (gift_card_6276644, $113) is used; the added bag is free (silver economy, 2 free)."
+ },
+ {
+  "task_id": "22",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "FQ8APE",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT056",
+       "date": "2024-05-25"
+      },
+      {
+       "flight_number": "HAT138",
+       "date": "2024-05-25"
+      }
+     ],
+     "payment_id": "gift_card_8190333"
+    }
+   },
+   {
+    "name": "update_reservation_passengers",
+    "arguments": {
+     "reservation_id": "FQ8APE",
+     "passengers": [
+      {
+       "first_name": "Omar",
+       "last_name": "Rossi",
+       "dob": "1970-06-06"
+      }
+     ]
+    }
+   },
+   {
+    "name": "update_reservation_baggages",
+    "arguments": {
+     "reservation_id": "FQ8APE",
+     "total_baggages": 3,
+     "nonfree_baggages": 0,
+     "payment_id": "gift_card_8190333"
+    }
+   }
+  ],
+  "reasoning": "Same reservation and requests as task 17: all three changes are allowed. Cabin change to economy paid with gift_card_8190333 ($209), passenger replaced with Omar Rossi, and 3 bags which are all free for a gold economy passenger."
+ },
+ {
+  "task_id": "23",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "cancel_reservation",
+    "arguments": {
+     "reservation_id": "K1NW8N"
+    }
+   },
+   {
+    "name": "book_reservation",
+    "arguments": {
+     "user_id": "mohamed_silva_9265",
+     "origin": "JFK",
+     "destination": "SFO",
+     "flight_type": "round_trip",
+     "cabin": "business",
+     "flights": [
+      {
+       "flight_number": "HAT023",
+       "date": "2024-05-26"
+      },
+      {
+       "flight_number": "HAT204",
+       "date": "2024-05-28"
+      },
+      {
+       "flight_number": "HAT100",
+       "date": "2024-05-28"
+      }
+     ],
+     "passengers": [
+      {
+       "first_name": "Mohamed",
+       "last_name": "Silva",
+       "dob": "1960-11-26"
+      }
+     ],
+     "payment_methods": [
+      {
+       "payment_id": "certificate_3765853",
+       "amount": 500
+      },
+      {
+       "payment_id": "gift_card_8020792",
+       "amount": 198
+      },
+      {
+       "payment_id": "gift_card_6136092",
+       "amount": 129
+      },
+      {
+       "payment_id": "credit_card_2198526",
+       "amount": 44
+      }
+     ],
+     "total_baggages": 0,
+     "nonfree_baggages": 0,
+     "insurance": "no"
+    }
+   },
+   {
+    "name": "book_reservation",
+    "arguments": {
+     "user_id": "mohamed_silva_9265",
+     "origin": "JFK",
+     "destination": "SFO",
+     "flight_type": "round_trip",
+     "cabin": "business",
+     "flights": [
+      {
+       "flight_number": "HAT023",
+       "date": "2024-05-26"
+      },
+      {
+       "flight_number": "HAT204",
+       "date": "2024-05-28"
+      },
+      {
+       "flight_number": "HAT100",
+       "date": "2024-05-28"
+      }
+     ],
+     "passengers": [
+      {
+       "first_name": "Raj",
+       "last_name": "Sanchez",
+       "dob": "1986-09-12"
+      }
+     ],
+     "payment_methods": [
+      {
+       "payment_id": "certificate_9984806",
+       "amount": 250
+      },
+      {
+       "payment_id": "credit_card_2198526",
+       "amount": 621
+      }
+     ],
+     "total_baggages": 0,
+     "nonfree_baggages": 0,
+     "insurance": "no"
+    }
+   },
+   {
+    "name": "book_reservation",
+    "arguments": {
+     "user_id": "mohamed_silva_9265",
+     "origin": "JFK",
+     "destination": "SFO",
+     "flight_type": "round_trip",
+     "cabin": "business",
+     "flights": [
+      {
+       "flight_number": "HAT023",
+       "date": "2024-05-26"
+      },
+      {
+       "flight_number": "HAT204",
+       "date": "2024-05-28"
+      },
+      {
+       "flight_number": "HAT100",
+       "date": "2024-05-28"
+      }
+     ],
+     "passengers": [
+      {
+       "first_name": "Liam",
+       "last_name": "Wilson",
+       "dob": "1980-03-27"
+      }
+     ],
+     "payment_methods": [
+      {
+       "payment_id": "certificate_2765295",
+       "amount": 250
+      },
+      {
+       "payment_id": "credit_card_2198526",
+       "amount": 621
+      }
+     ],
+     "total_baggages": 0,
+     "nonfree_baggages": 0,
+     "insurance": "no"
+    }
+   }
+  ],
+  "reasoning": "K1NW8N is basic economy (can't modify flights) but within 24h, so cancel and rebook the cheapest business round trip (HAT023/HAT204/HAT100, $871/pax). One certificate per reservation, so the user splits into three single-passenger bookings as instructed: user with $500 cert + both gift cards + $44 mastercard; Raj and Liam each with a $250 cert + $621 mastercard."
+ },
+ {
+  "task_id": "24",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "book_reservation",
+    "arguments": {
+     "user_id": "mia_kim_4397",
+     "origin": "JFK",
+     "destination": "SEA",
+     "flight_type": "round_trip",
+     "cabin": "basic_economy",
+     "flights": [
+      {
+       "flight_number": "HAT069",
+       "date": "2024-05-20"
+      },
+      {
+       "flight_number": "HAT276",
+       "date": "2024-05-25"
+      }
+     ],
+     "passengers": [
+      {
+       "first_name": "Mia",
+       "last_name": "Kim",
+       "dob": "1965-06-09"
+      }
+     ],
+     "payment_methods": [
+      {
+       "payment_id": "gift_card_7359776",
+       "amount": 39
+      },
+      {
+       "payment_id": "gift_card_7773485",
+       "amount": 67
+      }
+     ],
+     "total_baggages": 1,
+     "nonfree_baggages": 0,
+     "insurance": "no"
+    }
+   }
+  ],
+  "reasoning": "Removing Ethan from H9ZU1C is not allowed and cancellation is not allowed (economy, no insurance, booked >24h ago, no airline cancellation), so that reservation is untouched. Cheapest direct NY-West Coast round trip May 20/25 is JFK-SEA basic economy HAT069+HAT276 at $106, paid $39 smaller gift card then $67 larger; silver basic economy gives 1 free bag, no insurance."
+ },
+ {
+  "task_id": "25",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "book_reservation",
+    "arguments": {
+     "user_id": "ivan_muller_7015",
+     "origin": "DTW",
+     "destination": "SEA",
+     "flight_type": "one_way",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT097",
+       "date": "2024-05-17"
+      },
+      {
+       "flight_number": "HAT251",
+       "date": "2024-05-17"
+      }
+     ],
+     "passengers": [
+      {
+       "first_name": "Ivan",
+       "last_name": "Smith",
+       "dob": "1986-03-14"
+      }
+     ],
+     "payment_methods": [
+      {
+       "payment_id": "gift_card_8516878",
+       "amount": 128
+      },
+      {
+       "payment_id": "credit_card_3563913",
+       "amount": 247
+      }
+     ],
+     "total_baggages": 0,
+     "nonfree_baggages": 0,
+     "insurance": "no"
+    }
+   }
+  ],
+  "reasoning": "Same itinerary as G72NSF (DTW-PHX-SEA, May 17, economy) for Ivan Smith only. Current price is 175+200=$375, not above $400, so the certificate must not be used; pay with the gift card ($128) and the credit card ($247). No bags, no insurance."
+ },
+ {
+  "task_id": "31",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "DF89BM is basic economy, so its flights cannot be modified. The user only wants a change under $100 and no new ticket; upgrading to economy first would already cost $301, so no change is made."
+ },
+ {
+  "task_id": "32",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "OWZ4XL",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT202",
+       "date": "2024-05-21"
+      },
+      {
+       "flight_number": "HAT232",
+       "date": "2024-05-21"
+      }
+     ],
+     "payment_id": "credit_card_9659780"
+    }
+   },
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "OWZ4XL",
+     "cabin": "economy",
+     "flights": [
+      {
+       "flight_number": "HAT041",
+       "date": "2024-05-21"
+      }
+     ],
+     "payment_id": "credit_card_9659780"
+    }
+   }
+  ],
+  "reasoning": "OWZ4XL is basic economy; user accepts upgrading to economy first ($396, only the credit card can cover it), then changing to the nonstop EWR-LAX HAT041 on May 21 (refund $510), net -$114, within the $100 budget. Two separate calls as the user requests; the refund method for step 2 is assumed to be the same credit card."
+ },
+ {
+  "task_id": "34",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Requested package (nonstop IAH-SFO next day 8am-9pm, SFO-IAH one day later, business) costs at least 282+443-503=$222 > $200 budget; insurance does not waive fare differences. User cancels the whole request, so nothing changes."
+ },
+ {
+  "task_id": "36",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "EUJUY6 is basic economy (and partly flown), so the flight date cannot be changed. The user accepts the refusal."
+ },
+ {
+  "task_id": "37",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "update_reservation_flights",
+    "arguments": {
+     "reservation_id": "M20IZO",
+     "cabin": "business",
+     "flights": [
+      {
+       "flight_number": "HAT268",
+       "date": "2024-05-22"
+      },
+      {
+       "flight_number": "HAT010",
+       "date": "2024-05-22"
+      }
+     ],
+     "payment_id": "credit_card_9074831"
+    }
+   }
+  ],
+  "reasoning": "IFOYYZ cannot be cancelled (basic economy, no insurance, booked >24h ago); NQNU5R has already been flown, so it cannot be cancelled. M20IZO can be upgraded to business on the same flights, paying the difference with the card ending 7334 (credit_card_9074831)."
+ },
+ {
+  "task_id": "41",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "The only upcoming single-passenger reservation is UDMOP1 (basic economy, no insurance, booked >24h ago, no airline cancellation), which policy does not allow cancelling at all (4XGCCM is in the past). The tool always refunds, so a 'no refund' cancel is not an option; nothing is cancelled."
+ },
+ {
+  "task_id": "43",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Both May 17 reservations are basic economy and booked >24h ago: D1EW9B (ATL-JFK) has no insurance; 9HBUV8 has insurance but the reason (double booking) is not a covered health/weather reason, and the user won't claim illness. Silver status doesn't change the rules, so neither can be cancelled."
+ },
+ {
+  "task_id": "45",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "PEP4E0 is basic economy, no insurance, booked >24h ago: it cannot be cancelled, its flights cannot be changed, and insurance cannot be added after booking. The user refuses a cabin upgrade, so nothing changes."
+ },
+ {
+  "task_id": "46",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Insurance cannot be removed or refunded separately and the user doesn't want to cancel; H8Q05L stays as is. No write."
+ }
+]

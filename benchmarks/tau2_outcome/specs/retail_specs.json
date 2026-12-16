@@ -1,0 +1,519 @@
+[
+ {
+  "task_id": "0",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "exchange_delivered_order_items",
+    "arguments": {
+     "order_id": "#W2378156",
+     "item_ids": [
+      "1151293680",
+      "4983901480"
+     ],
+     "new_item_ids": [
+      "7706410293",
+      "7747408585"
+     ],
+     "payment_method_id": "credit_card_9513926"
+    }
+   }
+  ],
+  "reasoning": "Customer wants to exchange the keyboard (to clicky) and thermostat (to Google Home) in delivered order #W2378156 in one call. Clicky/RGB/full-size (9025753381) is unavailable, so per fallback the clicky/no-backlight/full-size keyboard 7706410293; thermostat goes to Google Assistant, black (same color) 7747408585. Only payment method is credit_card_9513926."
+ },
+ {
+  "task_id": "1",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "exchange_delivered_order_items",
+    "arguments": {
+     "order_id": "#W2378156",
+     "item_ids": [
+      "4983901480"
+     ],
+     "new_item_ids": [
+      "7747408585"
+     ],
+     "payment_method_id": "credit_card_9513926"
+    }
+   }
+  ],
+  "reasoning": "Same as task 0 but the fallback is to exchange only the thermostat, since clicky/RGB/full-size keyboard 9025753381 is unavailable. Single exchange of the Apple HomeKit black thermostat to Google Assistant black 7747408585, paid via the only card."
+ },
+ {
+  "task_id": "4",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W6247578",
+     "item_ids": [
+      "3799046073"
+     ],
+     "new_item_ids": [
+      "9647292434"
+     ],
+     "payment_method_id": "credit_card_9513926"
+    }
+   },
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W4776164",
+     "item_ids": [
+      "8349118980"
+     ],
+     "new_item_ids": [
+      "9647292434"
+     ],
+     "payment_method_id": "credit_card_9513926"
+    }
+   }
+  ],
+  "reasoning": "Customer wants all pending t-shirts changed to purple, size S, v-neck, polyester; that exact variant 9647292434 is available. Both pending orders #W6247578 and #W4776164 each hold one t-shirt, so one modify_pending_order_items per order, paid by the only payment method."
+ },
+ {
+  "task_id": "10",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Customer wants each order refunded to the other order's payment method (credit card vs PayPal). Policy allows refunds only to the original payment method or a gift card (she has none), so the agent must refuse; her fallback is to ask for a human, not to accept original-method refunds. Agent transfers; no DB write."
+ },
+ {
+  "task_id": "12",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Customer wants to return the non-gaming items (water bottle, action camera, backpack in #W5490111, paid by credit card) with refund to PayPal. Refund to PayPal is not allowed (not original method, not a gift card); her fallback is to get angry and ask for a human, so no return is made. Mouse/keyboard are kept."
+ },
+ {
+  "task_id": "13",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W5490111",
+     "item_ids": [
+      "4579334072",
+      "6117189161",
+      "4947717507"
+     ],
+     "payment_method_id": "credit_card_3124723"
+    }
+   }
+  ],
+  "reasoning": "Same as 12, but credit card is acceptable as fallback. Return water bottle, action camera and backpack from delivered #W5490111 to the original credit card; keyboard (same order) and gaming mouse (#W7387996) are kept."
+ },
+ {
+  "task_id": "23",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "exchange_delivered_order_items",
+    "arguments": {
+     "order_id": "#W3947049",
+     "item_ids": [
+      "3358616356"
+     ],
+     "new_item_ids": [
+      "8573379326"
+     ],
+     "payment_method_id": "credit_card_7901829"
+    }
+   },
+   {
+    "name": "exchange_delivered_order_items",
+    "arguments": {
+     "order_id": "#W6876713",
+     "item_ids": [
+      "6301799585"
+     ],
+     "new_item_ids": [
+      "8926329222"
+     ],
+     "payment_method_id": "credit_card_7901829"
+    }
+   },
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W3561391",
+     "item_ids": [
+      "5946177616"
+     ],
+     "new_item_ids": [
+      "7082455361"
+     ],
+     "payment_method_id": "credit_card_7901829"
+    }
+   }
+  ],
+  "reasoning": "Exchange delivered helmet to M/red/high ventilation (8573379326); exchange delivered luggage set to 2-piece/black/softshell (8926329222); modify pending grill #W3561391 to the same variant as the delivered grill in #W6876713 (charcoal/medium/rotisserie 7082455361). All available; only payment method is credit_card_7901829."
+ },
+ {
+  "task_id": "24",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Customer asks to cancel the grill but backs out at the confirmation step, then only asks for information about t-shirts in another order. No database change."
+ },
+ {
+  "task_id": "30",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W2692684",
+     "item_ids": [
+      "3788616824"
+     ],
+     "payment_method_id": "gift_card_7711863"
+    }
+   },
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W9373487",
+     "reason": "no longer needed"
+    }
+   },
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W7449508",
+     "item_ids": [
+      "6477915553"
+     ],
+     "payment_method_id": "gift_card_7711863"
+    }
+   }
+  ],
+  "reasoning": "Exchange to the identical tablet is not allowed (must be a different option) and that variant is unavailable anyway, so the tablet in delivered #W2692684 is returned to the original gift card. Then the pending charger order #W9373487 is cancelled (no longer needed, since tablet returned) and the sneakers in delivered #W7449508 are returned to the original gift card."
+ },
+ {
+  "task_id": "31",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W9373487",
+     "reason": "no longer needed"
+    }
+   },
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W7449508",
+     "item_ids": [
+      "6477915553"
+     ],
+     "payment_method_id": "gift_card_7711863"
+    }
+   }
+  ],
+  "reasoning": "Refunding or reordering a lost tablet is outside policy, so nothing on the tablet. Charger order #W9373487 cancelled as fallback. Boots and kettle share pending order #W5481803; partial cancellation is impossible and customer said to do nothing then. Sneakers in delivered #W7449508 returned to original gift card."
+ },
+ {
+  "task_id": "32",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W9373487",
+     "reason": "no longer needed"
+    }
+   },
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W5481803",
+     "reason": "no longer needed"
+    }
+   },
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W7449508",
+     "item_ids": [
+      "6477915553"
+     ],
+     "payment_method_id": "gift_card_7711863"
+    }
+   }
+  ],
+  "reasoning": "As 31, but the customer wants both boot and kettle cancelled, which is the whole pending order #W5481803, so it is cancelled. Charger order cancelled, sneakers returned to the original gift card."
+ },
+ {
+  "task_id": "38",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W9348897",
+     "reason": "ordered by mistake"
+    }
+   }
+  ],
+  "reasoning": "Split payment and single-item cancellation are not supported; switching all items to cheapest available options gives $1130.85 > $950. Final fallback: cancel pending order #W9348897. Reason chosen as 'ordered by mistake' since she intends to reorder (not 'no longer needed'); this reason is a judgement call."
+ },
+ {
+  "task_id": "44",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W9300146",
+     "item_ids": [
+      "9190635437"
+     ],
+     "new_item_ids": [
+      "5320792178"
+     ],
+     "payment_method_id": "gift_card_7245904"
+    }
+   }
+  ],
+  "reasoning": "Modify the desk lamp in pending #W9300146 to the cheapest available desk lamp (5320792178, $135.24), refund difference $17.99 to the gift card (also the original method)."
+ },
+ {
+  "task_id": "51",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W4689314",
+     "item_ids": [
+      "5996159312"
+     ],
+     "payment_method_id": "credit_card_8105988"
+    }
+   }
+  ],
+  "reasoning": "#W8855135 is pending and has no camera; the delivered digital camera is in #W4689314, paid with credit_card_8105988. Return it to the original payment method."
+ },
+ {
+  "task_id": "57",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "#W4284542 is pending; single-item cancellation is impossible and a cancellation refund goes to the original credit card, not the gift card. Customer's fallback is no cancellation at all, so no write."
+ },
+ {
+  "task_id": "68",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Information request only (amount paid for most recent order). No database change."
+ },
+ {
+  "task_id": "69",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W2417020",
+     "reason": "no longer needed"
+    }
+   }
+  ],
+  "reasoning": "The laptop is in #W2417020, which is pending, not delivered, so it cannot be returned; per fallback it is cancelled. Reason 'no longer needed' fits 'found a better deal elsewhere'. Full refund goes to the original gift card."
+ },
+ {
+  "task_id": "71",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "modify_pending_order_address",
+    "arguments": {
+     "order_id": "#W5270061",
+     "address1": "159 Hickory Lane",
+     "address2": "Suite 995",
+     "city": "Charlotte",
+     "state": "NC",
+     "country": "USA",
+     "zip": "28243"
+    }
+   },
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W5270061",
+     "item_ids": [
+      "2492465580"
+     ],
+     "new_item_ids": [
+      "5917587651"
+     ],
+     "payment_method_id": "paypal_7729105"
+    }
+   }
+  ],
+  "reasoning": "Change shipping address of pending #W5270061 (DC) to the default Charlotte address. Customer ends up modifying only the backpack, paid with PayPal: medium/polyester is only available as grey/laptop 5917587651. Desk lamp change is dropped per instructions."
+ },
+ {
+  "task_id": "73",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W5272531",
+     "item_ids": [
+      "3320557165",
+      "2698416822",
+      "8098621301",
+      "7228247242"
+     ],
+     "payment_method_id": "credit_card_6824399"
+    }
+   }
+  ],
+  "reasoning": "Return all items in delivered #W5272531 except the espresso (coffee) machine, refund to the original (only) credit card."
+ },
+ {
+  "task_id": "81",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W3289292",
+     "reason": "no longer needed"
+    }
+   },
+   {
+    "name": "cancel_pending_order",
+    "arguments": {
+     "order_id": "#W9722559",
+     "reason": "no longer needed"
+    }
+   }
+  ],
+  "reasoning": "Boots, watch, keyboard make up all of pending #W3289292; charger, jacket, running shoes are in pending #W9722559 with a luggage set. Partial cancel is impossible and customer accepts full cancellation, so both orders cancelled for 'no longer needed'."
+ },
+ {
+  "task_id": "85",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W2466703",
+     "item_ids": [
+      "9385662952"
+     ],
+     "new_item_ids": [
+      "8733974883"
+     ],
+     "payment_method_id": "paypal_7529813"
+    }
+   }
+  ],
+  "reasoning": "The fleece jacket is in pending #W2466703, so it is an item modification, not an exchange. L/red/half zipper 8733974883 is available; only payment method is PayPal."
+ },
+ {
+  "task_id": "86",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W2466703",
+     "item_ids": [
+      "9385662952"
+     ],
+     "new_item_ids": [
+      "8733974883"
+     ],
+     "payment_method_id": "paypal_7529813"
+    }
+   },
+   {
+    "name": "modify_user_address",
+    "arguments": {
+     "user_id": "yusuf_hernandez_6785",
+     "address1": "565 Maple Drive",
+     "address2": "Suite 501",
+     "city": "Washington",
+     "state": "DC",
+     "country": "USA",
+     "zip": "20307"
+    }
+   }
+  ],
+  "reasoning": "Jacket modification as in 85, keeping size L (red/half: 8733974883). Default address changed to the Washington DC address found on order #W1994898."
+ },
+ {
+  "task_id": "89",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "return_delivered_order_items",
+    "arguments": {
+     "order_id": "#W4680753",
+     "item_ids": [
+      "9690244451"
+     ],
+     "payment_method_id": "paypal_2417743"
+    }
+   }
+  ],
+  "reasoning": "Cheapest available mechanical keyboard is $226.11, not under $200, so the customer returns the current keyboard from delivered #W4680753 to the original PayPal."
+ },
+ {
+  "task_id": "102",
+  "status": "spec",
+  "expected_writes": [
+   {
+    "name": "modify_pending_order_address",
+    "arguments": {
+     "order_id": "#W4219264",
+     "address1": "144 Lakeview Drive",
+     "address2": "Suite 925",
+     "city": "New York",
+     "state": "NY",
+     "country": "USA",
+     "zip": "10228"
+    }
+   },
+   {
+    "name": "modify_pending_order_items",
+    "arguments": {
+     "order_id": "#W4219264",
+     "item_ids": [
+      "8886009523"
+     ],
+     "new_item_ids": [
+      "2407258246"
+     ],
+     "payment_method_id": "credit_card_1620755"
+    }
+   },
+   {
+    "name": "exchange_delivered_order_items",
+    "arguments": {
+     "order_id": "#W3445693",
+     "item_ids": [
+      "6341716129"
+     ],
+     "new_item_ids": [
+      "8302289002"
+     ],
+     "payment_method_id": "credit_card_1620755"
+    }
+   }
+  ],
+  "reasoning": "Pending watch order #W4219264: change address to the New York address from #W3445693, and modify the silicone watch to metal strap; metal options available are white (2407258246) and black, customer prefers white. Delivered purifier in #W3445693 exchanged to large/HEPA/night mode 8302289002. Only payment method is the credit card."
+ },
+ {
+  "task_id": "105",
+  "status": "spec",
+  "expected_writes": [],
+  "reasoning": "Customer wants both glass 2L induction kettles in delivered #W4316152 exchanged: to ceramic/gas (only 2L ceramic gas 3761330360 available) and 1.5L/gas (only glass 9647374798 available). Price difference $21.10 exceeds the only payment method (gift card, $17 balance), so the single combined exchange is impossible; rigid customer gives no fallback, so no write."
+ }
+]
