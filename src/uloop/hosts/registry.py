@@ -21,6 +21,7 @@ from uloop.hosts.openclaw import OpenClawAdapter
 from uloop.hosts.opencode import OpenCodeAdapter
 from uloop.hosts.openhands import OpenHandsAdapter
 from uloop.hosts.prompt_file import PromptFileAdapter
+from uloop.hosts.rashi_factory import RashiFactoryAdapter
 from uloop.hosts.subprocess_host import SubprocessAdapter
 from uloop.hosts.voltagent import VoltAgentAdapter
 from uloop.models import DetectionResult, HostCapabilities
@@ -46,6 +47,8 @@ def build_adapters(project_root: Path) -> dict[str, HostAdapter]:
         "voltagent": VoltAgentAdapter(project_root),
         "acp": ACPAdapter(project_root),
         "mcp": MCPHostAdapter(project_root),
+        # Opt-in only (--host rashi): not in any auto-detection order.
+        "rashi": RashiFactoryAdapter(project_root),
     }
 
 

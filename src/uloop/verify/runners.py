@@ -82,6 +82,30 @@ def _run(cmd: list[str], cwd: Path, timeout: int = 300) -> tuple[int, str]:
         return 1, redact_text(str(exc))
 
 
+def run_caller_checks(caller_checks: list[dict[str, str]], cwd: Path, timeout: int = 300) -> dict[str, Any]:
+    """Re-run caller-owned acceptance checks ({id, cmd}) independently of the host.
+
+    These come from a definition the caller wrote (for example the rashi
+    factory definition), not from the host's own report: the host saying its
+    checks passed is not evidence until uloop has run them itself. Exit codes
+    decide; output is kept short and redacted.
+    """
+    results: list[dict[str, Any]] = []
+    for item in caller_checks:
+        cid, cmd = str(item.get("id") or "check"), str(item.get("cmd") or "")
+        argv = ["cmd", "/c", cmd] if sys.platform == "win32" else ["sh", "-c", cmd]
+        code, out = _run(argv, cwd, timeout=timeout)
+        results.append({"id": cid, "cmd": cmd, "exit": code, "output": out[-1000:]})
+    return _check(
+        "caller_checks",
+        required=True,
+        available=True,
+        executed=True,
+        passed=bool(results) and all(r["exit"] == 0 for r in results),
+        results=results,
+    )
+
+
 def detect_stack(worktree: Path) -> list[str]:
     stack: list[str] = []
     mapping = {
@@ -154,6 +178,8 @@ def run_verification(
     goal_criteria: list[GoalCriterion] | None = None,
     host_executed: bool = True,
     coding_goal: bool = False,
+    caller_checks: list[dict[str, str]] | None = None,
+    caller_checks_cwd: Path | None = None,
 ) -> VerificationResult:
     evidence_dir.mkdir(parents=True, exist_ok=True)
     checks: dict[str, Any] = {"stack": detect_stack(worktree)}
@@ -324,6 +350,11 @@ def run_verification(
                     warnings.append("tsc_issues")
             else:
                 checks["tsc"] = _unavailable("npx", required=cfg.typecheck_required)
+
+    if caller_checks:
+        block = run_caller_checks(caller_checks, caller_checks_cwd or worktree)
+        checks["caller_checks"] = block
+        failures.extend(f"caller_check_failed:{r['id']}" for r in block["results"] if r["exit"] != 0)
 
     if cfg.run_build and "node" in stack and _which("npm"):
         code, out = _run(["npm", "run", "build", "--if-present"], worktree, timeout=900)

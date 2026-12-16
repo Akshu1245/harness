@@ -18,6 +18,7 @@ Honesty policy: capabilities are **probed at runtime**. This document records th
 | `hermes` | `hermes` on PATH | prompt-file | No guessed contract | Claimed | Claimed | Claimed | Runtime evolves quickly; probe installed CLI |
 | `openclaw` | `openclaw` on PATH | prompt-file | No guessed contract | Runtime-owned | Claimed | — | Plugins remain an upstream trust boundary |
 | `voltagent` | `LOOP_VOLTAGENT_CMD` configured | subprocess | Yes when configured | App-owned | App-owned | Claimed | Explicit application runner; no fake universal CLI |
+| `rashi` | `.loop/rashi-factory.json` + `LOOP_RASHI_AGENT` | native (opt-in only, `--host rashi`) | Yes | No | — | — | Runs rashi's factory loop; uloop re-runs the definition's checks itself |
 | `krater` | Package mode | prompt-package | N/A | Import | — | — | No cookie scraping |
 | `acp` | Optional binary | prompt-file scaffold | No | — | — | — | ACP events scaffold |
 | `mcp` | Soft-available | prompt-package | No | — | — | Yes | Surface only |

@@ -28,7 +28,21 @@ The war room event stream of a real `rashi factory factory.json . --agent codex 
 
 OpenLoop (Akshu1245/openloop @ 347649c) now lives here as the `uloop` package. `rashi/loop.py` stays the runtime loop that closes a task on exit codes. `uloop` adds the control plane around it: worktree-per-job with merge-back and conflict reporting, phases, budgets and approvals, git evidence and anti-cheat checks on diffs, secret redaction in verifier output, capability-probed host adapters (Claude Code, Codex, Gemini, OpenCode, Aider and others), and a governed evolution queue (propose, benchmark, promote, roll back). Its docs are in `docs/uloop/`.
 
-Tested: `tests/uloop` (472 tests, uloop coverage 74.6%) runs alongside rashi's suite. The two packages do not call each other yet; wiring them together is follow-up work.
+Tested: `tests/uloop` runs alongside rashi's suite (728 tests in all, uloop coverage about 75%).
+
+### Running rashi's verified loop from `loop` (`--host rashi`)
+
+`loop start --host rashi` runs `rashi.factory.run_factory` inside uloop's worktree. Put a rashi factory definition at `.loop/rashi-factory.json` (or point `LOOP_RASHI_DEFINITION` at one) and pick the agent CLI with `LOOP_RASHI_AGENT` (any name in `rashi.orchestrate.CLI_TEMPLATES`: codex, claude, opencode, aider, droid, gemini):
+
+```json
+{"checks": [{"id": "greet", "cmd": "grep -qx hello greet.txt"}], "git": false, "max_iters": 3}
+```
+
+```
+LOOP_RASHI_AGENT=codex loop start --goal "create greet.txt containing hello" --host rashi --path .
+```
+
+The goal comes from `--goal` when the definition has none, and uloop's prohibited files are added to rashi's protected files. uloop does not take rashi's `DONE_VERIFIED` on trust: it re-runs the definition's checks itself in the worktree and again at final verification, as a required `caller_checks` block, so a run is only complete when those commands exit 0 there. The host is opt-in and is never auto-selected. Tested with fake agent CLIs (honest, says done without doing it, does it wrong); not yet run end to end with a real model.
 
 ## Still partial or not built
 
