@@ -75,3 +75,28 @@ def test_cli_snapshot_then_verify(tmp_path, capsys):
     capsys.readouterr()
     assert rashi_main(["outcome", "verify", str(spec_path), str(base_path)]) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "DONE_VERIFIED"
+
+
+def test_unreadable_baseline_fails_closed(tmp_path):
+    # A store that could not be read at baseline time gives no proof that a
+    # later match is new, so verify must not say DONE_VERIFIED.
+    target = tmp_path / "out.txt"
+    target.write_text("report ready", encoding="utf-8")
+    spec = {"expect": [{"id": "f", "kind": "file", "path": str(target), "must_change": False}]}
+    report = outcome.verify(spec, {"f": {"unreadable": "permission denied"}})
+    assert report["status"] == "UNVERIFIED"
+    assert "baseline unreadable" in report["results"][0]["why"][0]
+
+
+def test_missing_baseline_entry_fails_closed(tmp_path):
+    target = tmp_path / "out.txt"
+    target.write_text("report ready", encoding="utf-8")
+    spec = {"expect": [{"id": "f", "kind": "file", "path": str(target), "must_change": False}]}
+    report = outcome.verify(spec, {})
+    assert report["status"] == "UNVERIFIED"
+
+
+def test_missing_mail_store_is_an_empty_baseline(tmp_path):
+    spec = {"expect": [{"id": "m", "kind": "email_sent", "maildir": str(tmp_path / "mail"),
+                        "to": ["a@example.com"], "subject": "hi"}]}
+    assert outcome.snapshot(spec) == {"m": {}}

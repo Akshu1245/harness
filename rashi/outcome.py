@@ -47,6 +47,10 @@ class EvidenceError(Exception):
     """The evidence source could not be read; the expectation is UNVERIFIED."""
 
 
+class StoreMissing(EvidenceError):
+    """The evidence store does not exist (yet). At baseline time it is empty."""
+
+
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -140,7 +144,7 @@ def _open_folder(e, name):
     root = Path(e["maildir"])
     path = root if name in ("", ".") else root / name
     if not (path / "cur").is_dir() and not (path / "new").is_dir():
-        raise EvidenceError(f"mail folder {path} not found")
+        raise StoreMissing(f"mail folder {path} not found")
     return mailbox.Maildir(str(path), factory=None, create=False)
 
 
@@ -302,7 +306,7 @@ _DUR = re.compile(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$")
 def _events(e):
     root = Path(e["calendar_dir"])
     if not root.is_dir():
-        raise EvidenceError(f"calendar directory {root} not found")
+        raise StoreMissing(f"calendar directory {root} not found")
     out = []
     for f in sorted(root.glob("*.ics")):
         try:
@@ -413,10 +417,14 @@ def snapshot(spec: dict) -> dict:
     for e in spec["expect"]:
         try:
             out[e["id"]] = _STATE[e["kind"]](spec, e)
-        except EvidenceError as exc:
+        except StoreMissing:
             # A store that does not exist yet (no Sent folder, no calendar dir)
-            # has nothing in it; record that rather than failing the baseline.
-            out[e["id"]] = {"unreadable": str(exc)} if e["kind"] != "file" else None
+            # has nothing in it.
+            out[e["id"]] = {}
+        except EvidenceError as exc:
+            # A store that exists but cannot be read gives no baseline, so a
+            # match found later cannot be shown to be new: verify fails closed.
+            out[e["id"]] = {"unreadable": str(exc)}
     return out
 
 
@@ -425,7 +433,15 @@ def verify(spec: dict, baseline: dict, claim: dict | None = None) -> dict:
     validate(spec)
     results = []
     for e in spec["expect"]:
-        base = baseline.get(e["id"])
+        if e["id"] not in baseline:
+            results.append({"id": e["id"], "kind": e["kind"], "verdict": UNVERIFIED,
+                            "why": ["no baseline for this expectation"]})
+            continue
+        base = baseline[e["id"]]
+        if isinstance(base, dict) and "unreadable" in base:
+            results.append({"id": e["id"], "kind": e["kind"], "verdict": UNVERIFIED,
+                            "why": [f"baseline unreadable: {base['unreadable']}"]})
+            continue
         if e["kind"] != "file" and not isinstance(base, dict):
             base = {}
         try:
@@ -459,3 +475,15 @@ def main(args) -> int:
     report = verify(spec, baseline, claim)
     print(json.dumps(report, indent=2))
     return 0 if report["status"] == "DONE_VERIFIED" else 1
+
+
+if __name__ == "__main__":
+    import argparse
+    import sys
+
+    _p = argparse.ArgumentParser(prog="python -m rashi.outcome")
+    _p.add_argument("action", choices=["snapshot", "verify"])
+    _p.add_argument("spec")
+    _p.add_argument("baseline")
+    _p.add_argument("--claim")
+    sys.exit(main(_p.parse_args()))
