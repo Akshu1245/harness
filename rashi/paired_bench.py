@@ -8,8 +8,8 @@ examples only. Report actual calls: early stopping means budgets may differ in p
 import ast
 import hashlib
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 from .public_bench import grade, load_tasks
 
@@ -51,10 +51,10 @@ def paired(tasks,llm,dataset_hash,max_attempts=2,control=False,grader=grade):
     for task in tasks:
         began=time.monotonic()
         errors=[]
-        def call(system,user):
+        def call(system,user,errors=errors):
             try:
                 return llm(system,user) or ''
-            except Exception as ex:
+            except Exception as ex:  # noqa: BLE001
                 errors.append(type(ex).__name__)
                 return ''
         initial=call(BODY_SYS,task['prompt'])
@@ -112,7 +112,7 @@ def main(args):
     # Check isolation before any provider request.
     preflight=grade({'prompt':'','entry_point':'f','test':'def check(f): assert f()==1'},'def f(): return 1\n')
     if not preflight['passed']: raise RuntimeError('sandbox preflight failed')
-    from .__main__ import find_llm,make_llm
+    from .__main__ import find_llm, make_llm
     found=find_llm()
     if not found:raise RuntimeError('no free default model configured')
     report=paired(tasks,make_llm(*found),hashlib.sha256(Path(args.data).read_bytes()).hexdigest(),

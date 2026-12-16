@@ -3,10 +3,10 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 mode,workdir=sys.argv[2:4]
 review='Exact fixture plan: create marker in '+workdir

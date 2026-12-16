@@ -1,5 +1,6 @@
 """Bug-bounty scope guard. Deny by default; out-of-scope beats in-scope; no record, no run."""
-import ipaddress, json
+import ipaddress
+import json
 from urllib.parse import urlparse
 
 

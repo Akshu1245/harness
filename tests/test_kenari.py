@@ -1,4 +1,5 @@
 import pytest
+
 from rashi.llm_agent import SpendGate, make_agent
 
 
@@ -23,6 +24,7 @@ def test_spend_gate_daily_cap(tmp_path):
 
 def test_make_agent_refuses_paid_by_default_and_allows_explicit_optin():
     import pytest
+
     from rashi.llm_agent import make_agent
     with pytest.raises(ValueError, match="paid model refused"):
         make_agent("kenari", "glm-4.6", "k", client=object())
@@ -37,6 +39,7 @@ def test_every_role_prompt_carries_the_never_lie_rule():
 
 def test_openrouter_paid_model_also_needs_optin():
     import pytest
+
     from rashi.llm_agent import make_agent
     with pytest.raises(ValueError, match="paid model refused"):
         make_agent("openrouter", "openai/gpt-5", "k", client=object())
@@ -45,6 +48,7 @@ def test_openrouter_paid_model_also_needs_optin():
 
 def test_rate_limit_retries_with_backoff_then_succeeds(tmp_path, monkeypatch):
     import time as time_mod
+
     from rashi.llm_agent import make_agent
 
     class FakeRateLimitError(Exception):
@@ -96,7 +100,6 @@ def test_record_and_replay_a_run(tmp_path, monkeypatch):
     monkeypatch.setenv("RASHI_RECORD", "1")
     from rashi.llm_agent import make_agent
     from rashi.replay import replay_agent
-    from rashi.loop import run_loop
 
     class Msg:
         content = 'FILE: a.py\n```python\nx = 1\n```\n'

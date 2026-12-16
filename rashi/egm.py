@@ -6,7 +6,8 @@ Drift report is deterministic: every file/symbol a spec references must exist in
 `llm` is any callable llm(system, user) -> str, so tests run with no network and no spend.
 Reviews are advisory; check exit codes still decide DONE.
 """
-import json, re
+import json
+import re
 from pathlib import Path
 
 from .rules import NEVER_LIE
@@ -26,7 +27,7 @@ CHALLENGE_SYS = ("You are a fresh reviewer with no prior context. Challenge ONLY
                  "Reply with JSON only: {\"findings\":[{\"severity\":\"high|med|low\",\"issue\":str,"
                  "\"evidence\":str}]}. Flag unstated assumptions, fuzzy goals, missing constraints.")
 PATH_RE = re.compile(r"`([\w./-]+\.\w+)`")
-CHECK_RE = re.compile(r"^\s*[-*]\s*`([^`]+)`\s*$", re.M)
+CHECK_RE = re.compile(r"^\s*[-*]\s*`([^`]+)`\s*$", re.MULTILINE)
 
 
 class IncompleteModelOutput(ValueError):
@@ -136,7 +137,7 @@ def _findings_from(llm, system, user):
         except IncompleteModelOutput:
             raw = "provider reported truncated reviewer output"
             continue
-        m = re.search(r"\{.*\}", raw, re.S)
+        m = re.search(r"\{.*\}", raw, re.DOTALL)
         try:
             findings = json.loads(m.group(0))["findings"] if m else None
         except (ValueError, KeyError):
@@ -181,7 +182,7 @@ def drift_report(spec_text, workdir):
 
 def declared_outputs(spec):
     """Only explicitly listed relative output files, not incidental command/path mentions."""
-    match=re.search(r'(?mi)^#{0,6}\s*Files\s*\n(.*?)(?=^#{1,6}\s|\Z)',spec,re.S|re.M)
+    match=re.search(r'(?mi)^#{0,6}\s*Files\s*\n(.*?)(?=^#{1,6}\s|\Z)',spec,re.DOTALL|re.MULTILINE)
     if not match:return set()
     return {p for p in PATH_RE.findall(match.group(1))
             if not Path(p).is_absolute() and '..' not in Path(p).parts}

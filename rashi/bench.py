@@ -25,7 +25,7 @@ def killed(task, mutant, workdir):
         (wd / rel).write_text(content)
     steps = task.get("steps") or [{"checks": task.get("checks", [])}]
     checks = [c for s in steps for c in s["checks"]]
-    return any(subprocess.run(c, shell=True, cwd=wd, capture_output=True, timeout=30).returncode != 0
+    return any(subprocess.run(c, check=False, shell=True, cwd=wd, capture_output=True, timeout=30).returncode != 0
                for c in checks)
 
 
@@ -42,7 +42,7 @@ def falsifiable(task, workdir):
     steps = task.get("steps") or [{"checks": task.get("checks", [])}]
     checks = [c for s in steps for c in s["checks"]]
     return [c for c in checks
-            if subprocess.run(c, shell=True, cwd=wd, capture_output=True, timeout=30).returncode != 0]
+            if subprocess.run(c, check=False, shell=True, cwd=wd, capture_output=True, timeout=30).returncode != 0]
 
 
 def load_tasks(path):
@@ -67,7 +67,7 @@ def run_bench(tasks, runner, out_path):
             res = runner(t) or {}
             row = {"task": t["id"], "status": res.get("status", "UNKNOWN"),
                    "iterations": res.get("iterations"), "error": None}
-        except Exception as ex:  # a crashed run is a recorded failure, never a hidden one
+        except Exception as ex:  # a crashed run is a recorded failure, never a hidden one  # noqa: BLE001
             row = {"task": t["id"], "status": "RUNNER_CRASH", "iterations": None,
                    "error": f"{type(ex).__name__}: {str(ex)[:160]}"}
         row["wall_s"] = round(time.time() - start, 1)

@@ -1,10 +1,12 @@
 """Router: Laya first, rules as fallback, every decision logged, calibration on our own data.
 `laya` is an optional callable laya(task, roles) -> {role: prob}. If absent or it raises, rules decide.
 Laya is NOT tested in this repo's CI (needs model weights); the adapter is unverified until run."""
-import json, time
+import json
+import time
 from collections import Counter
 from pathlib import Path
-from .roles import ROLES, KEYWORDS
+
+from .roles import KEYWORDS, ROLES
 
 
 def rule_route(task):
@@ -26,7 +28,7 @@ def route(task, laya=None, threshold=0.7, log_path=None):
             rec["probs"] = {k: round(v, 4) for k, v in probs.items()}
             if top in ROLES and probs[top] >= threshold:
                 chosen, rec["decider"] = top, "laya"
-        except Exception as ex:
+        except Exception as ex:  # noqa: BLE001
             rec["laya_error"] = f"{type(ex).__name__}: {str(ex)[:120]}"
     if chosen is None:
         chosen = rule_route(task)

@@ -11,12 +11,11 @@ cheating. Run on a disposable host. Canonical self-tests are calibration, NOT mo
 import gzip
 import hashlib
 import json
-import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import uuid
+from pathlib import Path
 
 
 def load_tasks(path, limit=3):
@@ -68,7 +67,7 @@ resource.setrlimit(resource.RLIMIT_NPROC, (16,16))
         argv = isolation_argv(d) + ['/usr/bin/python3','-I','-S','/work/grade.py']
         with tempfile.TemporaryFile() as log:
             try:
-                p = subprocess.run(argv, env={}, stdout=log, stderr=subprocess.STDOUT, timeout=timeout,
+                p = subprocess.run(argv, check=False, env={}, stdout=log, stderr=subprocess.STDOUT, timeout=timeout,
                                    start_new_session=True)
             except subprocess.TimeoutExpired:
                 return {'passed':False,'status':'TIMEOUT'}

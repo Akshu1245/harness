@@ -9,7 +9,7 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -r requirements-dev.txt && pip install -e .
       - name: Ruff (uloop)
-        run: ruff check src tests/uloop
+        run: ruff check src tests rashi
       - name: Pytest (rashi + uloop)
         run: python -m pytest -q tests --cov=uloop --cov-report=term-missing --cov-fail-under=70
 

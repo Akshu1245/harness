@@ -1,14 +1,15 @@
 import json
+
 import pytest
+
 from rashi.tracing import span
 
 
 def test_span_measures_work_and_records_exception(tmp_path, monkeypatch):
     ticks = iter([10.0, 10.125])
     monkeypatch.setattr('rashi.tracing.time.monotonic', lambda: next(ticks))
-    with pytest.raises(RuntimeError):
-        with span(str(tmp_path), 'work'):
-            raise RuntimeError('test')
+    with pytest.raises(RuntimeError), span(str(tmp_path), 'work'):
+        raise RuntimeError('test')
     events = [json.loads(s) for s in (tmp_path / 'events.jsonl').read_text().splitlines()]
     assert events[-1]['duration_ms'] == 125
     assert events[-1]['failed'] is True

@@ -1,8 +1,13 @@
-import sys, pathlib, json
+import json
+import pathlib
+import sys
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import pytest
+
+from rashi.llm_agent import make_agent, parse_files, safe_write
 from rashi.loop import run_loop
-from rashi.llm_agent import parse_files, safe_write, make_agent
+
 
 def mk(tmp, check="test -f out.txt"):
     (tmp / "spec_guard.txt").write_text("locked")
@@ -53,7 +58,7 @@ def test_paid_provider_refused():
 def test_agent_with_fake_client_applies_files(tmp_path):
     class Msg: content = "FILE: s.py\n```python\nVALUE = 1\n```"
     class Ch: message = Msg()
-    class Resp: choices = [Ch()]
+    class Resp: choices = [Ch()]  # noqa: RUF012
     class Comp:
         def create(self, **k): return Resp()
     class Cl: chat = type("C", (), {"completions": Comp()})()
@@ -64,7 +69,7 @@ def test_agent_records_token_usage_event(tmp_path):
     class Msg: content = "FILE: s.py\n```python\nVALUE = 1\n```"
     class Ch: message = Msg()
     class Usage: prompt_tokens = 11; completion_tokens = 7
-    class Resp: choices = [Ch()]; usage = Usage()
+    class Resp: choices = [Ch()]; usage = Usage()  # noqa: RUF012
     class Comp:
         def create(self, **k): return Resp()
     class Cl: chat = type("C", (), {"completions": Comp()})()
@@ -97,15 +102,16 @@ def test_per_check_timeout_from_spec(tmp_path):
 def test_big_check_output_spills_to_a_file(tmp_path):
     spec = {"goal": "g", "workdir": str(tmp_path), "max_iters": 1,
             "checks": [{"id": "C1", "cmd": "python3 -c \"print('x' * 9000)\"; false"}]}
-    status, log = run_loop(spec, lambda g, f, w: None)
+    _status, _log = run_loop(spec, lambda g, f, w: None)
     spilled = list((tmp_path / ".spill").glob("*.log"))
     assert spilled and len(spilled[0].read_text()) == 9001
 
 
 def test_resume_continues_an_interrupted_run(tmp_path):
     """B6: a run stopped at max iters resumes from PROGRESS.json instead of starting over."""
-    from rashi.loop import run_loop
     import json as _json
+
+    from rashi.loop import run_loop
     spec = {"goal": "g", "checks": [{"id": "c1", "cmd": "test -f done.txt"}],
             "workdir": str(tmp_path), "max_iters": 3}
     calls = {"n": 0}
@@ -136,8 +142,9 @@ def test_resume_ignores_other_goals_and_done_runs(tmp_path):
 
 def test_regression_rolls_back_the_bad_step(tmp_path):
     """B5: an agent step that breaks a previously-passing check is undone and logged."""
-    from rashi.loop import run_loop
     import json as _json
+
+    from rashi.loop import run_loop
     (tmp_path / "a.txt").write_text("good")
     spec = {"goal": "g", "workdir": str(tmp_path), "max_iters": 4,
             "checks": [{"id": "a", "cmd": "grep -q good a.txt"},
@@ -153,7 +160,7 @@ def test_regression_rolls_back_the_bad_step(tmp_path):
             P(wd, "a.txt").write_text("broken")      #          REGRESSES a
         elif state["n"] == 3:
             P(wd, "c.txt").write_text("x")           # iter 3: re-fix c without touching a
-    status, log = run_loop(spec, agent)
+    status, _log = run_loop(spec, agent)
     assert status == "DONE_VERIFIED"
     assert (tmp_path / "a.txt").read_text() == "good"  # rolled back, not left broken
     events = [_json.loads(l) for l in (tmp_path / "events.jsonl").read_text().splitlines()]
@@ -177,7 +184,7 @@ def test_rollback_deletes_added_files(tmp_path):
 
 
 def test_rollback_restores_removed_file_and_mode(tmp_path):
-    from rashi.loop import stash_in,stash,rollback
+    from rashi.loop import rollback, stash, stash_in
     p = tmp_path/'nested'/'script.sh'; p.parent.mkdir(); p.write_text('echo good'); p.chmod(0o755)
     before = stash_in(tmp_path); p.unlink(); p.parent.rmdir(); stash(tmp_path,before,1)
     assert rollback(tmp_path,1)['restored'] == ['nested/script.sh']
@@ -185,7 +192,7 @@ def test_rollback_restores_removed_file_and_mode(tmp_path):
 
 
 def test_rollback_refuses_symlink_target(tmp_path):
-    from rashi.loop import stash_in,stash,rollback
+    from rashi.loop import rollback, stash, stash_in
     outside = tmp_path.parent/(tmp_path.name+'-outside'); outside.write_text('private')
     p = tmp_path/'x.txt'; p.write_text('before')
     before = stash_in(tmp_path); p.unlink(); p.symlink_to(outside); stash(tmp_path,before,1)
@@ -194,7 +201,7 @@ def test_rollback_refuses_symlink_target(tmp_path):
 
 
 def test_stash_capture_is_bounded_and_cleared(tmp_path):
-    from rashi.loop import stash_in,stash
+    from rashi.loop import stash, stash_in
     (tmp_path/'big').write_bytes(b'a'*30)
     (tmp_path/'small').write_text('ok')
     before = stash_in(tmp_path,max_bytes=10,max_total=10)

@@ -1,5 +1,4 @@
 """Credential scrubbing: an agent process gets only the key its own model call needs."""
-import os
 
 from rashi import scrub_env
 from rashi.orchestrate import CliAgent

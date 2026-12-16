@@ -32,7 +32,7 @@ def silent_agent(goal, feedback, workdir):
 
 
 def git(workdir, *args):
-    return subprocess.run(["git", *args], cwd=workdir, capture_output=True, text=True)
+    return subprocess.run(["git", *args], check=False, cwd=workdir, capture_output=True, text=True)
 
 
 def test_done_verified_and_versioned(tmp_path):
@@ -251,7 +251,8 @@ def test_preview_serves_the_artifact(tmp_path):
     wd.mkdir()
     (wd / "index.html").write_text("<h1>real artifact</h1>")
     server = factory.serve_preview(wd, port=0)
-    import threading, urllib.request
+    import threading
+    import urllib.request
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -276,7 +277,9 @@ def test_streamlit_preview_missing_entry(tmp_path):
 
 def test_streamlit_preview_serves_a_real_app(tmp_path):
     pytest.importorskip("streamlit")
-    import socket, time, urllib.request
+    import socket
+    import time
+    import urllib.request
     (tmp_path / "app.py").write_text(
         "import streamlit as st\nst.title('factory real app')\n")
     sock = socket.socket()

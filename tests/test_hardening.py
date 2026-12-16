@@ -82,7 +82,7 @@ def test_agent_context_is_capped(tmp_path):
         message = Msg()
 
     class Resp:
-        choices = [Ch()]
+        choices = [Ch()]  # noqa: RUF012
 
     class Comp:
         def create(self, **k):
@@ -123,15 +123,14 @@ def test_spend_gate_cap_rollover_and_corrupt_file(tmp_path):
 def test_sandboxed_check_cannot_touch_outside_workdir(tmp_path):
     """B1 with the real bwrap (skipped without it): a check trying to write outside the
     workdir fails; the workdir itself stays writable."""
-    import shutil
     from rashi import sandbox
     from rashi.loop import run_cmd
     if not sandbox.available():
-        import pytest; pytest.skip("no bwrap on this machine")
+        pytest.skip("no bwrap on this machine")
     argv = sandbox.wrap_argv(str(tmp_path))
-    code, out = run_cmd("touch /etc/rashi-evil", str(tmp_path), sandbox_argv=argv)
+    code, _out = run_cmd("touch /etc/rashi-evil", str(tmp_path), sandbox_argv=argv)
     assert code != 0
-    code, out = run_cmd("touch inside.txt", str(tmp_path), sandbox_argv=argv)
+    code, _out = run_cmd("touch inside.txt", str(tmp_path), sandbox_argv=argv)
     assert code == 0 and (tmp_path / "inside.txt").exists()
 
 

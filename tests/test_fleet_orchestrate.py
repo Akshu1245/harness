@@ -1,8 +1,6 @@
 """Tests for fleet detection, CLI orchestration, and the standing rules wiring."""
-import json
 import pathlib
 import stat
-import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -130,6 +128,7 @@ def test_hung_cli_agent_is_killed_and_recorded_not_done(tmp_path):
 
 def test_task_ids_cannot_escape_or_collide(tmp_path):
     import pytest
+
     from rashi.orchestrate import run_tasks
     calls=[]
     def agent(*a): calls.append(a)
@@ -142,6 +141,7 @@ def test_task_ids_cannot_escape_or_collide(tmp_path):
 
 def test_task_directory_symlink_is_refused(tmp_path):
     import pytest
+
     from rashi.orchestrate import run_tasks
     outside=tmp_path/'outside'; outside.mkdir()
     base=tmp_path/'base'; base.mkdir(); (base/'t1').symlink_to(outside,target_is_directory=True)

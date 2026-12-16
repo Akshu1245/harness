@@ -1,5 +1,6 @@
-import json, pytest
-from rashi import roles, router, bounty
+import pytest
+
+from rashi import bounty, roles, router
 
 
 def test_every_role_has_prompt_and_reviewers_are_fresh():

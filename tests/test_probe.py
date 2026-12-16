@@ -39,7 +39,7 @@ def test_checks_pick_the_winning_edit(tmp_path):
 
 
 def test_each_candidate_gets_an_isolated_copy(tmp_path):
-    result = probe.run_probe(make_spec(tmp_path), obedient, EDITS, tmp_path / "out")
+    probe.run_probe(make_spec(tmp_path), obedient, EDITS, tmp_path / "out")
     guided_wd = tmp_path / "out" / "guided"
     plain_wd = tmp_path / "out" / "plain"
     assert (guided_wd / "answer.txt").read_text() == "42"
