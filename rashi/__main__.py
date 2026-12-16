@@ -162,7 +162,16 @@ def main(argv=None):
     pr.add_argument("edits", help="JSON file: [{name, prompt_prefix?, prompt_suffix?}]")
     pr.add_argument("dir", help="output dir; one isolated workdir per candidate")
     pr.add_argument("--agent", help="coding CLI to probe with (e.g. codex, claude, opencode)")
+    oc = sub.add_parser("outcome", help="check an app task's real result (file, sent mail, calendar event), not the agent's claim")
+    oc.add_argument("action", choices=["snapshot", "verify"], help="snapshot before the agent runs; verify after")
+    oc.add_argument("spec", help="JSON: {root?, expect: [{id, kind: file|email_sent|calendar_event, ...}]}")
+    oc.add_argument("baseline", help="baseline JSON path (written by snapshot, read by verify)")
+    oc.add_argument("--claim", help="the agent's report as JSON, e.g. {\"status\": \"done\"}; compared, never trusted")
     args = ap.parse_args(argv)
+
+    if args.cmd == "outcome":
+        from .outcome import main as outcome_main
+        return outcome_main(args)
 
     if args.cmd == "staged-build":
         from .approval_bridge import main as staged_main
