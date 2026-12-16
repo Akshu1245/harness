@@ -286,7 +286,9 @@ def _parse_dt(value, params, floating_tz):
     if params.get("VALUE") == "DATE" or re.fullmatch(r"\d{8}", value):
         raise EvidenceError("all-day event where a timed event is required")
     try:
-        dt = datetime.strptime(value.rstrip("Z"), "%Y%m%dT%H%M%S")  # noqa: DTZ007 - zone set below
+        # Parse with a placeholder offset so the value is never naive; the
+        # real zone (UTC, TZID or the floating default) replaces it below.
+        dt = datetime.strptime(value.rstrip("Z") + "+0000", "%Y%m%dT%H%M%S%z")
     except ValueError as exc:
         raise EvidenceError(f"bad date-time {value!r}") from exc
     if value.endswith("Z"):
