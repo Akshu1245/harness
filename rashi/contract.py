@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 
 from . import egm
-from .loop import digest,run_loop
+from .loop import digest, run_loop
 from .orchestrate import CliAgent
 
 
 def validate(contract,workdir):
-    if not isinstance(contract,dict):raise ValueError('contract must be an object')
+    if not isinstance(contract,dict):raise ValueError('contract must be an object')  # noqa: TRY004
     checks=contract.get('checks')
     if (not isinstance(checks,list) or not checks or
         any(not isinstance(c,dict) or not isinstance(c.get('id'),str) or not c['id'] or
@@ -43,13 +43,13 @@ def build(goal,workdir,llm,approve,agents,contract,max_iters=6):
     identity=hashlib.sha256(scope.encode()).hexdigest()
     if not agents:return {'status':'NO_READY_AGENTS','mode':'caller_contract','contract_sha256':identity}
     # Stable single-agent selection, explicitly shown before approval. Not a parallel build.
-    name=sorted(agents)[0]
+    name=min(agents)
     agent=agents[name]
     command=agent if isinstance(agent,list) else 'in-process agent'
     context='CALLER CONTRACT (cannot be removed or relaxed):\n'+scope
     try:
         spec,findings,_=egm.spec_gate(llm,goal,workdir,context=context)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         return {'status':'FAILED_PLANNING','mode':'caller_contract','error_type':type(error).__name__,
                 'contract_sha256':identity}
     if not spec:return {'status':'NO_COMPLETE_SPEC','findings':findings,'mode':'caller_contract'}

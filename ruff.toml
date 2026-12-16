@@ -1,0 +1,4 @@
+# Lint config for rashi and its tests (same rules as src/ruff.toml for uloop).
+line-length = 100
+target-version = "py311"
+

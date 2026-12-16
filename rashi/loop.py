@@ -16,7 +16,11 @@ Resume (B6): a PROGRESS.json with the same goal and an unfinished status continu
 stopped (spec["resume"]=False disables). Rollback (B5): an iteration that leaves MORE checks
 failing than the previous one is undone from the per-step stash in .rashi/rollback/ and logged.
 """
-import hashlib, json, os, subprocess, time
+import hashlib
+import json
+import os
+import subprocess
+import time
 from pathlib import Path
 
 from . import ledger as _ledger
@@ -31,7 +35,7 @@ def run_cmd(cmd, cwd, timeout=300, spill_dir=None, sandbox_argv=None):
     check result keeps head+tail plus the locator, instead of silently amputating the middle."""
     try:
         argv = cmd if isinstance(cmd, list) else None
-        p = subprocess.run(argv or cmd, shell=argv is None, capture_output=True, text=True,
+        p = subprocess.run(argv or cmd, check=False, shell=argv is None, capture_output=True, text=True,
                            timeout=timeout, cwd=cwd)
         out = p.stdout + p.stderr
         if len(out) > 2000 and spill_dir is not None:
@@ -278,7 +282,7 @@ def run_loop(spec, agent, state_path=None):
         before = stash_in(wd)
         try:
             agent(spec["goal"], feedback, wd)
-        except Exception as ex:  # agent failure is recorded, loop continues
+        except Exception as ex:  # agent failure is recorded, loop continues  # noqa: BLE001
             err = f"{type(ex).__name__}: {str(ex)[:200]}"
         try:
             stashed = stash(wd, before, i)
@@ -303,7 +307,7 @@ def run_loop(spec, agent, state_path=None):
         # Regression rollback (B5): a check that passed before this agent step and fails now means
         # the step made things worse - undo it and keep working from the last better tree.
         rolled_back = False
-        regressed = sorted(set(r[0] for r in failed) - set(r[0] for r in prev_failed))
+        regressed = sorted({r[0] for r in failed} - {r[0] for r in prev_failed})
         if regressed and stashed:
             rb = rollback(wd, i)
             rolled_back = True
@@ -330,7 +334,7 @@ def run_loop(spec, agent, state_path=None):
         if git_commit is not None:  # version the final tree of this iteration (local only)
             try:
                 git_commit(i, [r[0] for r in failed])
-            except Exception as ex:
+            except Exception as ex:  # noqa: BLE001
                 log[-1]["git_error"] = f"{type(ex).__name__}: {str(ex)[:160]}"
                 emit(wd, "status", status="FAILED_GIT_COMMIT", iters=len(log), error=log[-1]["git_error"])
                 status = "FAILED_GIT_COMMIT"; break
@@ -339,7 +343,7 @@ def run_loop(spec, agent, state_path=None):
                 try:
                     accepted, notes = review_step(spec["goal"], feedback)
                     accepted, notes = bool(accepted), str(notes)[:600]
-                except Exception as ex:
+                except Exception as ex:  # noqa: BLE001
                     accepted, notes = False, f"review error: {type(ex).__name__}: {str(ex)[:160]}"
                 log[-1]["review"] = "accepted" if accepted else "rejected"
                 log[-1]["review_notes"] = notes

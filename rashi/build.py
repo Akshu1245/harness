@@ -9,9 +9,10 @@ import re
 from pathlib import Path
 
 from . import egm
-from .fleet import detect_all, report as fleet_report
-from .orchestrate import CLI_TEMPLATES, run_tasks
+from .fleet import detect_all
+from .fleet import report as fleet_report
 from .memory import recall
+from .orchestrate import CLI_TEMPLATES, run_tasks
 from .repomap import map_dir
 
 
@@ -34,7 +35,7 @@ def split_tasks(llm, spec_text, fallback_checks):
     for attempt in range(2):
         if attempt:
             raw = llm(SPLIT_SYS, "Your last reply was not parseable. JSON only.\n\nSPEC:\n" + spec_text)
-        m = re.search(r"\{.*\}", raw or "", re.S)
+        m = re.search(r"\{.*\}", raw or "", re.DOTALL)
         try:
             tasks = json.loads(m.group(0))["tasks"] if m else None
         except (ValueError, KeyError):

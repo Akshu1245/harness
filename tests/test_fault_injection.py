@@ -24,7 +24,7 @@ def test_scope_never_crashes_and_denies_garbage():
         url = _rand(rng, rng.randint(0, 60))
         try:
             ok, _ = s.allows(url)
-        except Exception as ex:
+        except Exception as ex:  # noqa: BLE001
             raise AssertionError(f"allows() crashed on {url!r}: {ex}")
         assert ok is False or url.lower().startswith(("http://", "https://"))
 

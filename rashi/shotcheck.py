@@ -29,7 +29,7 @@ def capture(url, out, width=1280, height=800, virtual_time_ms=6000):
     out = Path(out)
     p = subprocess.run([exe, "--headless", "--no-sandbox", "--disable-gpu",
                         f"--window-size={width},{height}", f"--screenshot={out}",
-                        f"--virtual-time-budget={virtual_time_ms}", url],
+                        f"--virtual-time-budget={virtual_time_ms}", url], check=False,
                        capture_output=True, text=True, timeout=60)
     if p.returncode != 0 or not out.exists() or out.stat().st_size < 1000:
         raise RuntimeError(f"screenshot failed: {(p.stderr or p.stdout)[-200:]}")

@@ -11,12 +11,11 @@ Pieces here:
 CLI invocation templates are best-effort and marked unverified until run against the real CLIs
 on his laptop; fleet.report tells him which agents are ready before anything is assigned.
 """
-import subprocess
 import re
-
-from . import scrub_env
+import subprocess
 from pathlib import Path
 
+from . import scrub_env
 from .loop import changed_since, run_loop, snapshot
 
 # Non-interactive invocation per CLI. UNVERIFIED until probed live; fix from each CLI's docs.
@@ -53,7 +52,7 @@ class CliAgent:
         if feedback:
             prompt += f"\nFailing checks to fix:\n{feedback}"
         argv = [a.replace("{prompt}", prompt) for a in self.argv]
-        p = subprocess.run(argv, cwd=workdir, capture_output=True, text=True,
+        p = subprocess.run(argv, check=False, cwd=workdir, capture_output=True, text=True,
                            timeout=self.timeout, env=self.env)
         if p.returncode != 0:
             raise RuntimeError(f"{self.argv[0]} exited {p.returncode}: {(p.stderr or p.stdout)[-300:]}")

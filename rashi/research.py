@@ -27,7 +27,7 @@ def oss_alternatives(topic, fetcher=fetch, max_results=5):
     query = topic
     try:
         data = json.loads(fetcher(API + urllib.parse.quote(query)))
-    except Exception as ex:  # offline / rate-limited / bad JSON: say so, return nothing
+    except Exception as ex:  # offline / rate-limited / bad JSON: say so, return nothing  # noqa: BLE001
         return {"query": query, "results": [], "error": f"{type(ex).__name__}: {str(ex)[:120]}"}
     if not isinstance(data, dict) or not isinstance(data.get("items"), list):
         message = data.get("message", "invalid search response") if isinstance(data, dict) else "invalid search response"
@@ -45,8 +45,8 @@ def as_context(found):
         return f"OSS research for '{found['query']}' FAILED: {found['error']} - no results claimed."
     if not found["results"]:
         return f"OSS research for '{found['query']}' found nothing."
-    lines = [f"Existing open-source projects for '{found['query']}' (reuse before building; "
-             "prefer the ones with real adoption):"]
+    lines = [(f"Existing open-source projects for '{found['query']}' (reuse before building; "
+             "prefer the ones with real adoption):")]
     lines += [f"- {r['name']} ({r['stars']} stars): {r['description']} {r['url']}"
               for r in found["results"]]
     return "\n".join(lines)

@@ -43,6 +43,7 @@ def call_tool(name, args, approve=None):
         return as_context(oss_alternatives(str(args.get("topic", "")))), False
     if name == "rashi_drift":
         from pathlib import Path
+
         from .egm import drift_report
         try:
             spec_text = Path(str(args["spec"])).read_text()
@@ -91,7 +92,7 @@ def handle(msg, approve=None):
         params = msg.get("params") or {}
         try:
             text, is_error = call_tool(params.get("name", ""), params.get("arguments") or {}, approve=approve)
-        except Exception as ex:  # a tool failure is a tool error, never a server crash
+        except Exception as ex:  # a tool failure is a tool error, never a server crash  # noqa: BLE001
             text, is_error = f"{type(ex).__name__}: {str(ex)[:200]}", True
         return {"jsonrpc": "2.0", "id": mid,
                 "result": {"content": [{"type": "text", "text": text}], "isError": is_error}}

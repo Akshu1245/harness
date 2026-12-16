@@ -1,8 +1,9 @@
 import hashlib
 import io
 import json
-from rashi.approval_bridge import request,approval_text
-from rashi import build,mcp_server
+
+from rashi import build, mcp_server
+from rashi.approval_bridge import approval_text, request
 
 
 def test_pipe_approval_is_bound_to_exact_review():
@@ -37,7 +38,7 @@ def exercise_mcp(tmp_path,monkeypatch,action,capability=True):
     from rashi import __main__ as main
     monkeypatch.setattr(main,'find_llm',lambda:('kenari','hy4-flash:free','fake'))
     monkeypatch.setattr(main,'make_llm',lambda *a:fake_llm)
-    monkeypatch.setattr(build,'detect_all',lambda:{})
+    monkeypatch.setattr(build,'detect_all',dict)
     calls=[]
     def agent(g,f,w):calls.append(w);__import__('pathlib').Path(w,'out').write_text('ok')
     monkeypatch.setattr(build,'ready_agents',lambda *a:{'fake':agent})
@@ -83,7 +84,7 @@ def test_mcp_eof_during_approval_denies_without_hanging(tmp_path,monkeypatch):
     from rashi import __main__ as main
     monkeypatch.setattr(main,'find_llm',lambda:('kenari','hy4-flash:free','fake'))
     monkeypatch.setattr(main,'make_llm',lambda *a:fake_llm)
-    monkeypatch.setattr(build,'detect_all',lambda:{})
+    monkeypatch.setattr(build,'detect_all',dict)
     messages=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-06-18','capabilities':{'elicitation':{}}}},
               {'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'rashi_build','arguments':{'goal':'g','dir':str(tmp_path)}}}]
     output=io.StringIO()

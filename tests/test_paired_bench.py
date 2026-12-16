@@ -38,7 +38,9 @@ def test_model_failure_is_retained_in_denominator():
 
 
 def test_real_visible_probe_uses_prompt_examples_not_hidden():
-    import shutil,pytest
+    import shutil
+
+    import pytest
     if not shutil.which('bwrap'):pytest.skip('bwrap required')
     assert visible_probe(task(),'    return 1\n')['passed']
     assert not visible_probe(task(),'    return 0\n')['passed']

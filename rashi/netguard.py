@@ -1,5 +1,6 @@
 """URL guard (same logic the cloud runner uses): public http(s) hosts only."""
-import ipaddress, socket
+import ipaddress
+import socket
 from urllib.parse import urlparse
 
 # Ranges Python's is_private/is_reserved flags miss on some versions (verified on 3.10):

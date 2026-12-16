@@ -1,7 +1,6 @@
-import json
 
-from rashi.memory import recall, remember
 from rashi.loop import run_loop
+from rashi.memory import recall, remember
 
 
 def test_remember_recall_roundtrip(tmp_path):

@@ -1,6 +1,9 @@
-import sys, pathlib, shutil
+import pathlib
+import sys
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import pytest
+
 from rashi import shotcheck
 
 browser = pytest.mark.skipif(not shotcheck.find_browser(), reason="no headless browser here")

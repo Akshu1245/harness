@@ -1,4 +1,5 @@
 import json
+
 from rashi import egm
 
 
@@ -24,7 +25,7 @@ def test_spec_gate_revises_then_extracts_checks(tmp_path):
             n = calls.count(egm.GOLDFISH_SYS)
             return json.dumps({"findings": [{"severity": "high" if n == 1 else "low", "issue": "no check", "evidence": ""}]})
         return "Goal\nChecks\n- `pytest -q`\n"
-    spec, findings, checks = egm.spec_gate(llm, "g", str(tmp_path))
+    _spec, _findings, checks = egm.spec_gate(llm, "g", str(tmp_path))
     assert checks == [{"id": "c1", "cmd": "pytest -q"}]
     assert calls.count(egm.ELEPHANT_SYS) == 2
 
@@ -38,7 +39,7 @@ def test_drift(tmp_path):
 def test_checks_on_missing_files_are_rejected(tmp_path):
     (tmp_path / "t.py").write_text("")
     bad = lambda s, u: '{"findings":[]}' if s == egm.GOLDFISH_SYS else "Checks\n- `python -m pytest t.py nope.py`\n"
-    spec, findings, checks = egm.spec_gate(bad, "g", str(tmp_path))
+    _spec, findings, checks = egm.spec_gate(bad, "g", str(tmp_path))
     assert checks == [] and any("nope.py" in f["issue"] for f in findings)
     good = lambda s, u: '{"findings":[]}' if s == egm.GOLDFISH_SYS else "Checks\n- `python -m pytest t.py`\n"
     assert egm.spec_gate(good, "g", str(tmp_path))[2] != []
@@ -52,7 +53,7 @@ def test_revision_that_drops_checks_keeps_last_valid(tmp_path):
             n["g"] += 1
             return '{"findings":[{"severity":"high","issue":"x","evidence":""}]}'
         return "Checks\n- `python t.py`\n" if "Revise" not in u else "no checks here"
-    spec, findings, checks = egm.spec_gate(llm, "g", str(tmp_path))
+    _spec, _findings, checks = egm.spec_gate(llm, "g", str(tmp_path))
     assert checks == [{"id": "c1", "cmd": "python t.py"}]
 
 
@@ -130,7 +131,7 @@ def test_replayed_truncated_and_empty_live_specs_never_yield_checks(tmp_path):
     for response in records:
         # Reviewer JSON and empty/truncated draft/revision are not complete execution specs.
         assert egm._complete_spec(response) is None
-        spec,findings,checks=egm.spec_gate(lambda s,u:response,'g',str(tmp_path))
+        spec,findings,checks=egm.spec_gate(lambda s,u,r=response:r,'g',str(tmp_path))
         assert spec=='' and checks==[] and findings[0]['severity']=='high'
 
 

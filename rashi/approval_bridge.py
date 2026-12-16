@@ -26,7 +26,7 @@ def request(spec,findings,read,write):
 
 
 def main(goal,workdir,read=None,write=None):
-    from .__main__ import find_llm,make_llm
+    from .__main__ import find_llm, make_llm
     from .build import one_press
     read,write=read or sys.stdin,write or sys.stdout
     found=find_llm()

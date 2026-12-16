@@ -27,10 +27,10 @@ import json
 import subprocess
 from pathlib import Path
 
+from . import scrub_env
 from .contract import validate as _validate_contract
 from .loop import emit, run_loop
 from .orchestrate import CliAgent
-from . import scrub_env
 
 # Loop bookkeeping is runtime state, not product code: keep it out of factory commits.
 EXCLUDE = [":(exclude)events.jsonl", ":(exclude)PROGRESS.json", ":(exclude).rashi",
@@ -89,7 +89,7 @@ def definition_hash(defn):
 def _git(workdir, *args):
     """Local git with a loop identity set per command; never touches global config or remotes."""
     return subprocess.run(["git", "-c", "user.name=rashi-factory",
-                           "-c", "user.email=rashi-factory@localhost", *args],
+                           "-c", "user.email=rashi-factory@localhost", *args], check=False,
                           cwd=workdir, capture_output=True, text=True, timeout=60)
 
 
@@ -141,7 +141,7 @@ def make_cli_reviewer(argv, workdir, timeout=300):
                   "faithfully serves the goal, or REJECT: <concrete reason>.\nGOAL:\n" + goal +
                   "\n\nCOMMITTED DIFF:\n" + diff_last_commit(workdir))
         try:
-            p = subprocess.run(argv, input=prompt, cwd=workdir, capture_output=True,
+            p = subprocess.run(argv, check=False, input=prompt, cwd=workdir, capture_output=True,
                                text=True, timeout=timeout, env=env)
         except (OSError, subprocess.TimeoutExpired) as ex:
             return False, f"reviewer unavailable: {type(ex).__name__}: {str(ex)[:160]}"

@@ -2,6 +2,7 @@
 approve(spec, findings) -> bool is the human gate. Review findings never change the DONE status."""
 import re
 from pathlib import Path
+
 from . import egm
 from .loop import changed_since, emit, run_loop, snapshot
 from .memory import recall

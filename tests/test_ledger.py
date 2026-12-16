@@ -13,7 +13,7 @@ def test_records_iterations_and_final_status(tmp_path):
     wd = tmp_path / "w"
     spec = {"goal": "g", "checks": [{"id": "c", "cmd": "exit 1"}],
             "workdir": str(wd), "max_iters": 2, "run_id": "run-x"}
-    status, log = run_loop(spec, noop)
+    status, _log = run_loop(spec, noop)
     assert status == "STOPPED_MAX_ITERS"
     lines = [json.loads(l) for l in (wd / ".rashi" / "ledger.jsonl").read_text().splitlines()]
     iters = [l for l in lines if l["kind"] == "iter"]
@@ -28,8 +28,8 @@ def test_default_run_id_is_spec_identity(tmp_path):
     spec = {"goal": "g", "checks": [{"id": "c", "cmd": "exit 0"}], "workdir": str(wd)}
     run_loop(spec, noop)
     summary = ledger.runs(str(wd))
-    assert len(summary) == 1 and len(list(summary)[0]) == 12
-    assert list(summary.values())[0]["status"] == "DONE_VERIFIED"
+    assert len(summary) == 1 and len(next(iter(summary))) == 12
+    assert next(iter(summary.values()))["status"] == "DONE_VERIFIED"
 
 
 def test_resume_appends_to_same_run(tmp_path):

@@ -1,6 +1,12 @@
 """Edit step backed by an OpenAI-compatible gateway. Free-tier only by design."""
-import hashlib, json, os, re, tempfile, time
+import hashlib
+import json
+import os
+import re
+import tempfile
+import time
 from pathlib import Path
+
 from openai import OpenAI
 
 from .loop import emit
@@ -61,7 +67,7 @@ class SpendGate:
         os.replace(tmp, self.path)
 
 
-FILE_RE = re.compile(r"FILE:\s*(\S+)\s*\n```[a-zA-Z0-9]*\n(.*?)```", re.S)
+FILE_RE = re.compile(r"FILE:\s*(\S+)\s*\n```[a-zA-Z0-9]*\n(.*?)```", re.DOTALL)
 from .rules import NEVER_LIE
 
 SYSTEM = ("You are a careful engineer. " + NEVER_LIE + " Reply ONLY with files to write, each as:\n"

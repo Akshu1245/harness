@@ -21,7 +21,7 @@ class span:
         try:
             emit(self.workdir, "span_start", span=self.id, name=self.name,
                  parent=self.parent, **self.fields)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass
         return self
 
@@ -30,6 +30,6 @@ class span:
             emit(self.workdir, "span_end", span=self.id, name=self.name,
                  duration_ms=int((time.monotonic() - self.t0) * 1000),
                  failed=exc_type is not None)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass
         return False  # exceptions propagate; the span records them, never swallows them

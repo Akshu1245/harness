@@ -66,6 +66,7 @@ def test_bench_seeded_guarded_task_runs_and_protects(tmp_path, monkeypatch):
     """End to end: a seeded task's files exist before the loop, the agent may
     add new files beside them, and touching a protected file fails the run."""
     import json as j
+
     from rashi import __main__ as m
     monkeypatch.setattr(m, "find_llm", lambda **kw: ("kenari", "hy4-flash:free", "k"))
     tasks = tmp_path / "tasks.json"
@@ -117,6 +118,7 @@ def test_bench_chained_task_steps_share_one_workdir_and_fail_fast(tmp_path, monk
     """Multi-step SWE shape (pass 3, pain 16): steps run in order in one workdir;
     step 2 sees what step 1 built; a failed step ends the chain."""
     import json as j
+
     from rashi import __main__ as m
     monkeypatch.setattr(m, "find_llm", lambda **kw: ("kenari", "hy4-flash:free", "k"))
     tasks = tmp_path / "tasks.json"
@@ -164,6 +166,7 @@ def test_bench_security_scan_refuses_done_for_dangerous_output(tmp_path, monkeyp
     """Pass 4 pain 24: checks passing is not enough when the code itself is unsafe.
     A security_scan task whose agent writes eval() fails even when its checks pass."""
     import json as j
+
     from rashi import __main__ as m
     monkeypatch.setattr(m, "find_llm", lambda **kw: ("kenari", "hy4-flash:free", "k"))
     tasks = tmp_path / "tasks.json"
@@ -208,6 +211,7 @@ def test_council_members_env_override_and_openrouter_opt_in(monkeypatch):
 
 def test_council_refuses_paid_override_before_client_creation():
     import pytest
+
     from rashi import __main__ as m
     called = []
     with pytest.raises(ValueError, match="refuses non-free"):
@@ -218,8 +222,11 @@ def test_council_refuses_paid_override_before_client_creation():
 
 def test_planning_client_refuses_length_truncation(monkeypatch):
     import types
+
     import openai
-    from rashi import __main__ as main,egm
+
+    from rashi import __main__ as main
+    from rashi import egm
     def create(**kwargs):
         assert kwargs['max_tokens']==4000
         return types.SimpleNamespace(choices=[types.SimpleNamespace(finish_reason='length',

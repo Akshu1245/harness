@@ -1,8 +1,13 @@
-import sys, os, types, json, re, subprocess, pathlib
+import os
+import pathlib
+import re
+import sys
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 os.environ.setdefault("RESPAN_API_KEY","x"); os.environ.setdefault("EXPLABS_API_KEY","x"); os.environ.setdefault("APINEX_API_KEY","x")
 import autonomous_loop_engine as e
 import rashi_fastpath_engine as f
+
 
 class R:
     def __init__(s, code=200, body=None, bad=False): s.status_code=code; s._b=body; s._bad=bad
@@ -35,11 +40,14 @@ def test_no_secrets_in_tree():
     pats = re.compile(r"(xpl_[A-Za-z0-9]{10,}|coa_[A-Za-z0-9]{10,}|sk-apx[A-Za-z0-9]{6,}|sk-or-v1-[A-Za-z0-9]{10,}|sk-free-[A-Za-z0-9]{6,}|pk-lf-[A-Za-z0-9-]{10,}|sk-lf-[A-Za-z0-9-]{10,}|04EkULNO\.[A-Za-z0-9]+)")
     root = pathlib.Path(__file__).resolve().parents[1]; hits = []
     for p in root.rglob("*"):
-        if p.is_file() and ".git" not in p.parts and p.suffix not in (".lock",) and p.stat().st_size < 2_000_000:
-            if pats.search(p.read_text(errors="ignore")): hits.append(str(p.relative_to(root)))
+        if (p.is_file() and ".git" not in p.parts and p.suffix not in (".lock",)
+                and p.stat().st_size < 2_000_000 and pats.search(p.read_text(errors="ignore"))):
+            hits.append(str(p.relative_to(root)))
     assert hits == [], hits
 
 from rashi.netguard import url_is_public
+
+
 def _fake(ip): return lambda h, p: [(2, 1, 6, "", (ip, 0))]
 def test_ssrf_blocks_private_and_metadata():
     for ip in ("127.0.0.1", "10.0.0.5", "192.168.1.9", "169.254.169.254", "::1"):

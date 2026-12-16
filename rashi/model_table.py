@@ -31,5 +31,6 @@ def to_markdown(models, source_desc):
 
 if __name__ == "__main__":
     import sys
-    data = json.loads(open(sys.argv[1]).read())
+    from pathlib import Path
+    data = json.loads(Path(sys.argv[1]).read_text())
     print(to_markdown(free_chat_models(data), sys.argv[1]), end="")

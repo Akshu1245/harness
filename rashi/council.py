@@ -26,7 +26,7 @@ def debate(llms, question, max_answer_chars=4000):
     for name, llm in llms.items():
         try:
             text = llm(ANSWER_SYS, question) or ""
-        except Exception as ex:  # a sick gateway must not kill the council
+        except Exception as ex:  # a sick gateway must not kill the council  # noqa: BLE001
             errors[name] = f"{type(ex).__name__}: {str(ex)[:120]}"
             continue
         if text.strip():
@@ -49,10 +49,10 @@ def debate(llms, question, max_answer_chars=4000):
         for attempt in range(2):
             try:
                 raw = llm(VOTE_SYS, user if attempt == 0 else "JSON only.\n\n" + user) or ""
-            except Exception as ex:
+            except Exception as ex:  # noqa: BLE001
                 errors[name + " (vote)"] = f"{type(ex).__name__}: {str(ex)[:120]}"
                 break
-            m = re.search(r"\{.*\}", raw, re.S)
+            m = re.search(r"\{.*\}", raw, re.DOTALL)
             try:
                 vote = json.loads(m.group(0)).get("vote") if m else None
             except ValueError:
