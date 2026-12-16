@@ -273,7 +273,7 @@ def test_version_flag_and_command_agree_with_metadata() -> None:
     from importlib.metadata import version as dist_version
 
     runner = CliRunner()
-    expected = dist_version("universal-loop")
+    expected = dist_version("rashi-harness")
 
     flag = runner.invoke(app, ["--version"])
     assert flag.exit_code == 0

@@ -30,3 +30,5 @@ dist/
 *.db
 worktrees/
 .loop-defaults/design-catalog/awesome-design-md/
+.coverage
+htmlcov/

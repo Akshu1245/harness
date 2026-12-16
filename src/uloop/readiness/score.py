@@ -270,7 +270,7 @@ def compute_readiness(project_root: Path) -> ReadinessReport:
         try:
             from importlib.metadata import version
 
-            version("universal-loop")
+            version("rashi-harness")
             docs = 8
         except Exception:  # noqa: BLE001 -- readiness must never crash
             docs = 0

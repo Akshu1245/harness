@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rashi-harness"
-version = "0.1.0"
+version = "0.2.0"
 description = "A coding-agent harness that closes every task by exit codes, not by the model's say-so"
 readme = "README.md"
 license = {text = "MIT"}
