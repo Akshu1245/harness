@@ -40,6 +40,13 @@ What each check looks at:
 These scenarios are hand-written mocks by the same author as the checker. This is a
 self-test, not a measured rate on real agent runs.
 
+## Results on real agent runs (tau2-bench)
+On 1,312 public tau2-bench runs, agents' own reports caught none of 329 false "done" claims. A state
+check caught 305/329 (19/703 false alarms) when its spec was the benchmark's own expected writes, and
+92/102 (15/176) on a 50-task sample when a model wrote the spec from the task text alone. That run used
+a state-diff adaptation, not this module's file/mail/calendar code. Details, limits and a one-minute
+reproduction: `benchmarks/tau2_outcome/README.md`.
+
 ## What it cannot catch (the 4 misses and beyond)
 - **Agent-writable evidence.** Without a transport log, an agent that writes a fake copy into Sent passes. Use evidence the agent's own actions cannot write, such as the mail server's delivery log. A server-side Sent folder is harder to forge than a local Maildir but not impossible (mail APIs can insert messages).
 - **Meaning.** `body_contains` matches text, not intent: "the report is not attached" passes a check for "attached".

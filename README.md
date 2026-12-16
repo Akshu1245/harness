@@ -14,7 +14,7 @@ Experimental multi-model coding harness. Status: **early prototype**. This READM
 - `rashi/probe.py` (`rashi probe SPEC EDITS.json DIR --agent codex`): probe stage adapted from Harness2's Propose-Probe-Compose, with one upgrade - our check exit codes are the ground truth their version lacks. Try candidate harness edits (prompt prefix/suffix variants) on the SAME task, each in an isolated copy of the tree; the winner is the edit that leaves the fewest checks failing. Proposing the edits is the caller's job. Zero spend with a scripted agent or a free model.
 - Guard rails adapted from the DeepSeek Harness source (patterns reimplemented, no code copied): repeat/no-progress loop warning, per-check timeouts, 429 retry with backoff, read-before-edit (refuses to clobber a file changed since the model saw it), spill files for oversized check output, and RASHI_RECORD=1 run recording with keyless replay (`rashi/replay.py`).
 - Never-lie rule (`rashi/rules.py` NEVER_LIE): no prompt in the harness may claim done/complete unless checks exited 0; partial work is reported as partial. Statuses are `DONE_VERIFIED` only on exit codes, else `INCOMPLETE`/the failure name.
-- `rashi/outcome.py` (`rashi outcome snapshot|verify SPEC BASELINE`): outcome check for app tasks with no test suite. The agent's "done" is ignored; the real result is read instead: a file on disk, a sent mail (Sent Maildir plus a server-side transport log), or a calendar event (.ics directory), each compared with a baseline taken before the run. Verdicts VERIFIED / CONTRADICTED / UNVERIFIED; status DONE_VERIFIED only when all are VERIFIED. Local stores only. On its own hand-written scenarios it catches 28/32 false "done" claims with 1/5 false alarms; limits in `docs/OUTCOME_CHECK.md`.
+- `rashi/outcome.py` (`rashi outcome snapshot|verify SPEC BASELINE`): outcome check for app tasks with no test suite. The agent's "done" is ignored; the real result is read instead: a file on disk, a sent mail (Sent Maildir plus a server-side transport log), or a calendar event (.ics directory), each compared with a baseline taken before the run. Verdicts VERIFIED / CONTRADICTED / UNVERIFIED; status DONE_VERIFIED only when all are VERIFIED. Local stores only. On 1,312 public tau2-bench agent runs the agents' own reports caught 0 of 329 false "done" claims; a state check caught 305/329 (19/703 false alarms) with the benchmark's own expected states as its spec, and 92/102 (15/176) on a 50-task sample with a spec a model wrote from the task text alone (state-diff adaptation, not the file/mail/calendar code; see `benchmarks/tau2_outcome/`). On its own hand-written scenarios: 28/32 caught, 1/5 false alarms. Try it: `PYTHONPATH=. python examples/outcome-check/demo.py`. Limits in `docs/OUTCOME_CHECK.md`.
 - `autonomous_loop_engine.py`: the older two-stage build + cross-review demo. Its approval gate now fails closed (error or missing field = not approved) and empty/refusal output is rejected.
 - `rashi_cloud_runner.py`: cloud browser worker. Needs a bearer token, binds to localhost, and only fetches public http(s) URLs.
 - `rakshex-core/`: Rust prototype of a daily spend breaker and model catalog. **The breaker is not connected to anything yet** and the websocket telemetry is demo data.
@@ -80,6 +80,25 @@ python -m rashi factory factory.json dir  # code-defined loop: write, check, com
 python -m rashi preview dir        # serve the artifacts a factory run produced, 127.0.0.1 only
 ```
 `build` needs one free provider key in the environment (KENARI_API_KEY first) for spec drafting; the coding is done by the CLI agents `fleet` found ready.
+
+## Outcome check: catch a false "done" on app tasks
+An agent saying "done" is a claim. `rashi outcome` checks the result instead: write what must exist
+before the run, take a baseline, let the agent work, then verify. The claim never decides.
+```bash
+rashi outcome snapshot spec.json base.json            # before the agent runs
+rashi outcome verify spec.json base.json --claim claim.json   # exit 0 only on DONE_VERIFIED
+PYTHONPATH=. python examples/outcome-check/demo.py   # 30-line demo: right file vs wrong total
+```
+| Measured | false "done" caught | false alarms |
+|---|---|---|
+| Agent's own report, 1,312 tau2-bench runs | 0 / 329 | 0 / 703 |
+| State check, spec = benchmark's expected states | 305 / 329 | 19 / 703 |
+| State check, spec written by a model from task text (50-task sample) | 92 / 102 | 15 / 176 |
+
+The tau2 runs used a state-diff adaptation, not the file/mail/calendar code; the first spec is the
+benchmark's own answer, so that row is near-circular. Checks: files, a sent mail (Maildir plus a server
+transport log), calendar events (.ics). No IMAP or Google adapters yet. Details and reproduction:
+`docs/OUTCOME_CHECK.md`, `benchmarks/tau2_outcome/`.
 
 ## Keys
 Copy `.env.example` to `.env` and fill it. Never commit keys; `tests/test_phase0.py` fails if a known key pattern appears in the tree.
