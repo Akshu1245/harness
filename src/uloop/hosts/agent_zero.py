@@ -32,14 +32,15 @@ class AgentZeroAdapter(CliCodingAgentAdapter):
 
     def __init__(self, project_root: Path) -> None:
         super().__init__(project_root)
-        import os, shlex
+        import os
+        import shlex
 
         cmd = os.environ.get("LOOP_AGENT_ZERO_CMD")
         if cmd:
             # Parse with shlex, keep {prompt}/{cwd}/{run_id} placeholders
             try:
                 self.headless_template = shlex.split(cmd)
-            except Exception:
+            except ValueError:
                 self.headless_template = cmd.split()
             self._headless_ok = None
             self._native_ready = None

@@ -1636,7 +1636,7 @@ def do_cmd(
         try:
             var = ledger.capture_file(p)
             uploaded.append(f"{var.handle} [{var.kind}]")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - CLI boundary: skip an unreadable file, keep going
             err_console.print(f"[yellow]skip {f}: {exc}[/yellow]")
 
     brief = ProjectBrief(
@@ -1675,7 +1675,7 @@ def do_cmd(
     host_arg = None if host == "auto" else host
     try:
         results = JobDispatcher(root, _job_store(root)).run_graph_parallel(graph.graph_id, host=host_arg, max_parallel=parallel)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - CLI boundary: report the failure and exit 1
         err_console.print(f"[red]execution failed: {exc}[/red]")
         raise typer.Exit(1)
     if not results:

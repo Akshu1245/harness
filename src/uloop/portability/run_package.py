@@ -461,18 +461,17 @@ def import_run(
             from uloop.models import new_id
 
             final_run_id = new_id("run")
-        elif on_conflict == "replace":
-            if not approve_replace:
-                return ImportResult(
-                    ok=False,
-                    dry_run=dry_run,
-                    imported=False,
-                    run_id=inspection.run_id,
-                    final_run_id=None,
-                    conflict_policy=on_conflict,
-                    rejected_reason="replace requires explicit approval (approve_replace=True)",
-                    inspect=inspection,
-                )
+        elif on_conflict == "replace" and not approve_replace:
+            return ImportResult(
+                ok=False,
+                dry_run=dry_run,
+                imported=False,
+                run_id=inspection.run_id,
+                final_run_id=None,
+                conflict_policy=on_conflict,
+                rejected_reason="replace requires explicit approval (approve_replace=True)",
+                inspect=inspection,
+            )
 
     if dry_run:
         return ImportResult(
