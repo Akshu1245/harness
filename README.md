@@ -33,7 +33,7 @@ Tested: `tests/uloop` runs alongside rashi's suite (728 tests in all, uloop cove
 
 ### Running rashi's verified loop from `loop` (`--host rashi`)
 
-`loop start --host rashi` runs `rashi.factory.run_factory` inside uloop's worktree. Put a rashi factory definition at `.loop/rashi-factory.json` (or point `LOOP_RASHI_DEFINITION` at one) and pick the agent CLI with `LOOP_RASHI_AGENT` (any name in `rashi.orchestrate.CLI_TEMPLATES`: codex, claude, opencode, aider, droid, gemini):
+`loop start --host rashi` runs `rashi.factory.run_factory` inside uloop's worktree. Put a rashi factory definition at `.loop/rashi-factory.json` (or point `LOOP_RASHI_DEFINITION` at one) and pick the agent CLI with `LOOP_RASHI_AGENT` (any name in `rashi.orchestrate.CLI_TEMPLATES`: codex, claude, claude-safe, opencode, aider, droid, gemini). `claude-safe` runs Claude Code with `--permission-mode acceptEdits`: it may edit files but gets no shell and no permission check is skipped, which is enough because rashi and uloop run the checks themselves. Its prompt goes in on stdin, so it also works through the `claude.cmd` shim npm installs on Windows (a prompt passed as an argument through a `.cmd` shim is refused, because cmd.exe would cut it at the first newline):
 
 ```json
 {"checks": [{"id": "greet", "cmd": "grep -qx hello greet.txt"}], "git": false, "max_iters": 3}
@@ -43,7 +43,7 @@ Tested: `tests/uloop` runs alongside rashi's suite (728 tests in all, uloop cove
 LOOP_RASHI_AGENT=codex loop start --goal "create greet.txt containing hello" --host rashi --path .
 ```
 
-The goal comes from `--goal` when the definition has none, and uloop's prohibited files are added to rashi's protected files. uloop does not take rashi's `DONE_VERIFIED` on trust: it re-runs the definition's checks itself in the worktree and again at final verification, as a required `caller_checks` block, so a run is only complete when those commands exit 0 there. The host is opt-in and is never auto-selected. Tested with fake agent CLIs (honest, says done without doing it, does it wrong); not yet run end to end with a real model.
+The goal comes from `--goal` when the definition has none, and uloop's prohibited files are added to rashi's protected files. uloop does not take rashi's `DONE_VERIFIED` on trust: it re-runs the definition's checks itself in the worktree and again at final verification, as a required `caller_checks` block, so a run is only complete when those commands exit 0 there. The host is opt-in and is never auto-selected. Tested with fake agent CLIs (honest, says done without doing it, does it wrong); not yet run end to end with a real model. To run it with a real one, on a machine where the CLI is installed and signed in: `python scripts/rashi_host_smoke.py` (Claude Code, `claude-safe`) or `--agent codex`. It builds a throwaway git project, asks for greet.txt containing hello, and prints PASS only when uloop's verification is ok, its own re-run of the check passed in the worktree and final passes, and the file is in the run's worktree. uloop leaves the worktree for you to merge; it does not copy the result into the project.
 
 ## Still partial or not built
 

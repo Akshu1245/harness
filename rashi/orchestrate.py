@@ -11,7 +11,9 @@ Pieces here:
 CLI invocation templates are best-effort and marked unverified until run against the real CLIs
 on his laptop; fleet.report tells him which agents are ready before anything is assigned.
 """
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -22,6 +24,10 @@ from .loop import changed_since, run_loop, snapshot
 CLI_TEMPLATES = {
     "codex": ["codex", "exec", "--full-auto", "{prompt}"],
     "claude": ["claude", "-p", "{prompt}", "--dangerously-skip-permissions"],
+    # Claude Code that may edit files but asks for (and in -p mode is denied) everything else,
+    # e.g. shell commands. The harness runs the checks itself, so the agent needs no shell.
+    # No {prompt} placeholder: the prompt goes in on stdin (see CliAgent.__call__).
+    "claude-safe": ["claude", "-p", "--permission-mode", "acceptEdits"],
     "opencode": ["opencode", "run", "{prompt}"],
     "aider": ["aider", "--yes", "--message", "{prompt}"],
     "droid": ["droid", "exec", "{prompt}"],
@@ -51,11 +57,38 @@ class CliAgent:
         prompt = f"Goal: {goal}\nWork only inside the current directory."
         if feedback:
             prompt += f"\nFailing checks to fix:\n{feedback}"
+        # A template without {prompt} takes the prompt on stdin, so it never passes through
+        # a command line (Windows .cmd shims run through cmd.exe, which would cut or
+        # reinterpret it).
+        on_stdin = not any("{prompt}" in a for a in self.argv)
         argv = [a.replace("{prompt}", prompt) for a in self.argv]
+        argv = _windows_argv(argv) if os.name == "nt" else argv
         p = subprocess.run(argv, check=False, cwd=workdir, capture_output=True, text=True,
+                           input=prompt if on_stdin else None,
                            timeout=self.timeout, env=self.env)
         if p.returncode != 0:
             raise RuntimeError(f"{self.argv[0]} exited {p.returncode}: {(p.stderr or p.stdout)[-300:]}")
+
+
+# cmd.exe treats these as syntax, so an argument holding one is not passed through a
+# .cmd/.bat shim intact (a newline ends the command; & | < > run or redirect; % ! expand).
+_CMD_UNSAFE = re.compile(r'[\r\n"%!&|<>^]')
+
+
+def _windows_argv(argv):
+    """Resolve argv[0] the way a shell would on Windows. CreateProcess only adds .exe, so an
+    npm-installed CLI (claude.cmd, codex.cmd) is not found by its bare name. A .cmd/.bat shim
+    runs through cmd.exe, so refuse an argument cmd.exe would cut or reinterpret instead of
+    running a damaged or injected command; templates that take the prompt on stdin avoid it."""
+    exe = shutil.which(argv[0]) or argv[0]
+    if exe.lower().endswith((".cmd", ".bat")):
+        bad = next((a for a in argv[1:] if _CMD_UNSAFE.search(a)), None)
+        if bad is not None:
+            raise RuntimeError(
+                f"{argv[0]} is a .cmd/.bat shim on Windows and an argument holds characters "
+                "cmd.exe would cut or reinterpret; use a template that sends the prompt on "
+                "stdin (e.g. claude-safe) or the CLI's native .exe")
+    return [exe, *argv[1:]]
 
 
 def assign(tasks, agents):
